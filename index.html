@@ -9,9 +9,7 @@
 </head>
 <body>
 
-<nav class="topnav"><a class="navlink current" href="index.html">🌲 Játék</a><a class="navlink" href="words.html">🧠 Szógyár</a></nav>
-
-<header><h1>ACTI<br><span>VITY!!!</span></h1><p>Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság. 🌲</p></header>
+<header class="mainhead"><div class="headbtns"><button class="purple hidden" id="newGame">Új játék</button><a class="navlink" href="words.html">🧠 Szógyár</a></div><h1>ACTI<span>VITY!!!</span></h1></header>
 
 <main>
 
@@ -35,8 +33,11 @@
   <section class="panel ctrlpanel">
     <div class="ctrl">
       <div class="gamehead">
-        <div><span class="badge" id="turnBadge"></span><div class="small" id="roundInfo"></div></div>
-        <div class="dicebox"><div class="diceface" id="dice">🎲</div><button class="blue" id="roll">Dobok!</button></div>
+        <div class="teamtag" id="turnBadge"></div>
+        <div class="dicebox">
+          <div class="dierow"><div class="die blank" id="die" aria-hidden="true">?</div><div class="dicenum" id="dice" aria-live="polite"></div></div>
+          <button class="blue" id="roll">Dobok!</button>
+        </div>
       </div>
 
       <div class="challenge hidden" id="challenge">
@@ -54,11 +55,6 @@
       </div>
 
       <div class="status hidden" id="feedback" aria-live="polite"></div>
-
-      <div class="row">
-        <button class="blue" id="rulesBtn">📖 Szabályok</button>
-        <button class="purple" id="newGame">Új játék</button>
-      </div>
     </div>
   </section>
 

@@ -62,7 +62,7 @@
     S.roll = 1 + Math.floor(Math.random() * 6);
     S.current = pickWord(); S.shown = false; S.seen = false; S.remaining = S.duration; S.msg = '';
     save(); renderTurn();
-    const d = $('dice'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop');
+    const d = $('die'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop');
   }
   function success() {
     if (busy || S.phase !== 'play' || !S.seen) return;
@@ -105,6 +105,7 @@
   }
 
   /* ---------- időzítő ---------- */
+  const PIPS = [0, [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
   const fmt = () => S.duration ? String(Math.floor(S.remaining / 60)).padStart(2, '0') + ':' + String(S.remaining % 60).padStart(2, '0') : '∞';
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
   function toggleTimer() {
@@ -128,8 +129,8 @@
   function renderTurn() {
     const over = S.phase === 'over', has = S.roll !== null, seen = has && S.seen && !over, t = over ? S.winner : S.turn, hide = (id, on) => $(id).classList.toggle('hidden', on);
     $('turnBadge').innerHTML = `<span class="dot" style="--c:${COLORS[t]}"></span> ${esc(S.teams[t])}`;
-    $('roundInfo').textContent = S.round + '. kör' + (over ? ' (vége)' : '');
-    $('dice').textContent = has ? '🎲 ' + S.roll : '🎲';
+    $('dice').textContent = has ? S.roll : ''; $('die').classList.toggle('blank', !has);
+    $('die').innerHTML = has ? Array.from({ length: 9 }, (_, i) => `<i${PIPS[S.roll].includes(i) ? ' class="on"' : ''}></i>`).join('') : '?';
     $('roll').disabled = busy || over || has; hide('roll', over);
     hide('challenge', !has || over);
     if (has) { $('category').textContent = S.current.type; $('word').textContent = S.current.word; }
@@ -142,7 +143,7 @@
     hide('pass', over); $('pass').disabled = busy;
     $('feedback').textContent = S.msg || ''; hide('feedback', !S.msg);
   }
-  function show() { $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
+  function show() { $('newGame').classList.toggle('hidden', S.phase === 'setup'); $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
   function renderAll() { renderSetup(); show(); if (S.phase !== 'setup') { renderTurn(); renderBoard(); } }
 
   /* ---------- tábla: elrendezés ---------- */
@@ -330,7 +331,6 @@
   $('success').onclick = success;
   $('pass').onclick = pass;
   $('newGame').onclick = startNewGame;
-  $('rulesBtn').onclick = () => { $('rules').open = true; $('rules').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' }); };
   window.addEventListener('pagehide', stopTimer);   // minden változás már mentve van; itt nem írunk felül semmit
   if (window.ResizeObserver) new ResizeObserver(() => { if (S.phase !== 'setup' && layout && colsFor() !== layout.cols) renderBoard(); }).observe($('board'));
   else window.addEventListener('resize', () => { if (S.phase !== 'setup' && layout && colsFor() !== layout.cols) renderBoard(); });
