@@ -12,7 +12,7 @@
   const store = window.WordStore, TYPES = store.types;
 
   /* ---------- állapot ---------- */
-  const fresh = () => ({ phase: 'setup', teams: [], duration: 60, steps: 40, pos: [], turn: 0, round: 1, roll: null, current: null, shown: false, remaining: 60, winner: null, msg: '' });
+  const fresh = () => ({ phase: 'setup', teams: [], duration: 60, steps: 40, pos: [], turn: 0, round: 1, roll: null, current: null, shown: false, seen: false, used: {}, remaining: 60, winner: null, msg: '' });
 
   function sanitize(r) {
     const d = fresh(); if (!r || typeof r !== 'object') return d;
@@ -30,7 +30,8 @@
         if (r.current && typeof r.current.word === 'string' && typeof r.current.type === 'string') d.current = { type: r.current.type, word: r.current.word };
         else d.roll = null;
       }
-      d.shown = d.roll !== null && !!r.shown;
+      d.shown = d.roll !== null && !!r.shown; d.seen = d.roll !== null && (!!r.seen || d.shown);
+      if (r.used && typeof r.used === 'object') for (const k of Object.keys(r.used)) if (Array.isArray(r.used[k])) d.used[k] = r.used[k].filter(x => typeof x === 'string');
       d.remaining = Number.isInteger(r.remaining) && r.remaining >= 0 && r.remaining <= d.duration ? r.remaining : d.duration;
       if (d.phase === 'over') { if (Number.isInteger(r.winner) && r.winner >= 0 && r.winner < d.teams.length) d.winner = r.winner; else d.phase = 'play'; }
       d.msg = typeof r.msg === 'string' ? r.msg : '';
@@ -46,34 +47,36 @@
   function pickWord() {
     const pool = store.pool, ok = TYPES.filter(t => pool[t] && pool[t].length);
     if (!ok.length) return { type: TYPES[0], word: 'Üres szólista!' };
-    const type = ok[Math.floor(Math.random() * ok.length)], list = pool[type];
-    return { type, word: list[Math.floor(Math.random() * list.length)] };
+    const type = ok[Math.floor(Math.random() * ok.length)], used = S.used[type] || (S.used[type] = []);
+    let left = pool[type].filter(w => !used.includes(w));
+    if (!left.length) { used.length = 0; left = pool[type]; }   // a kategória kifogyott: újraindul
+    const word = left[Math.floor(Math.random() * left.length)]; used.push(word);   // egy szó egy játékban csak egyszer
+    return { type, word };
   }
-  /* Új kör = a következő csapat jön. Itt, és csak itt (meg új játék / visszaállítás esetén) szabadul fel a kocka. */
-  function advance() { S.turn = (S.turn + 1) % S.teams.length; S.round++; S.roll = null; S.current = null; S.shown = false; S.remaining = S.duration; }
-  function resetRun() { S.pos = S.teams.map(() => 0); S.turn = 0; S.round = 1; S.roll = null; S.current = null; S.shown = false; S.winner = null; S.remaining = S.duration; S.msg = 'Dobj a kockával, aztán jön a feladat!'; }
+  /* Új kör = a következő csapat. Itt, és csak itt (meg új játék esetén) szabadul fel a kocka. */
+  function advance() { S.turn = (S.turn + 1) % S.teams.length; S.round++; S.roll = null; S.current = null; S.shown = false; S.seen = false; S.remaining = S.duration; }
+  function resetRun() { S.pos = S.teams.map(() => 0); S.turn = 0; S.round = 1; S.roll = null; S.current = null; S.shown = false; S.seen = false; S.used = {}; S.winner = null; S.remaining = S.duration; S.msg = ''; }
 
   function rollDice() {
     if (busy || S.phase !== 'play' || S.roll !== null) return;   // körönként egyszer; a zárolás szinkron, dupla kattintás nem jut át
     S.roll = 1 + Math.floor(Math.random() * 6);
-    S.current = pickWord(); S.shown = false; S.remaining = S.duration;
-    S.msg = 'A dobás ' + S.roll + '. Fedd fel a szót, de csak a csapatod lássa!';
+    S.current = pickWord(); S.shown = false; S.seen = false; S.remaining = S.duration; S.msg = '';
     save(); renderTurn();
     const d = $('dice'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop');
   }
   function success() {
-    if (busy || S.phase !== 'play' || S.roll === null) return;
+    if (busy || S.phase !== 'play' || !S.seen) return;
     stopTimer();
     const t = S.turn, from = S.pos[t], to = Math.min(S.steps - 1, from + S.roll), before = S.pos.slice();
     S.pos[t] = to;                                                // a valódi pozíció itt változik, a kő ebből rajzolódik
     if (to === S.steps - 1) { S.phase = 'over'; S.winner = t; S.msg = '🏆 ' + S.teams[t] + ' nyert! Gratulálunk a kérdéses méltósághoz.'; }
-    else { const w = S.teams[t], n = to - from; advance(); S.msg = '🏆 ' + w + ' ' + n + ' mezőt lépett előre. ' + S.teams[S.turn] + ' jön!'; }
+    else { const w = S.teams[t], n = to - from; advance(); S.msg = '🏆 ' + w + ' ' + n + ' mezőt lépett előre.'; }
     save(); moveStone(t, before, from, to);
   }
   function pass() {
     if (busy || S.phase !== 'play') return;
     stopTimer();
-    const w = S.teams[S.turn]; advance(); S.msg = 'Ez most nem sikerült (' + w + '). ' + S.teams[S.turn] + ' jön!';
+    const w = S.teams[S.turn]; advance(); S.msg = '⏭ ' + w + ' passzolt.';
     save(); renderTurn(); renderStones();
   }
   function startGame() {
@@ -86,11 +89,6 @@
     stopTimer(); animToken++; busy = false;
     resetRun(); S.phase = 'setup'; S.msg = ''; save(); renderAll();
   }
-  function resetGame() {
-    if (!window.confirm('Biztosan visszaállítod a játékot alaphelyzetbe?')) return;
-    stopTimer(); animToken++; busy = false;
-    resetRun(); S.phase = 'play'; save(); renderAll();
-  }
   function deleteTeam(i) {
     if (S.phase !== 'setup' || !S.teams[i]) return;
     if (!window.confirm('Biztosan törlöd ezt a csapatot?')) return;
@@ -98,7 +96,11 @@
   }
   function addTeam() {
     if (S.teams.length >= 8) { alert('Legfeljebb 8 csapat lehet.'); return; }
-    S.teams.push($('teamName').value.trim() || 'Csapat ' + (S.teams.length + 1)); S.pos.push(0);
+    const taken = n => S.teams.some(t => t.toLocaleLowerCase('hu') === n.toLocaleLowerCase('hu'));
+    let name = $('teamName').value.trim();
+    if (!name) { let k = 1; while (taken('Csapat ' + k)) k++; name = 'Csapat ' + k; }
+    if (taken(name)) { alert('Ilyen nevű csapat már van!'); return; }
+    S.teams.push(name); S.pos.push(0);
     $('teamName').value = ''; save(); renderSetup();
   }
 
@@ -106,7 +108,7 @@
   const fmt = () => S.duration ? String(Math.floor(S.remaining / 60)).padStart(2, '0') + ':' + String(S.remaining % 60).padStart(2, '0') : '∞';
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
   function toggleTimer() {
-    if (busy || S.phase !== 'play' || S.roll === null || !S.duration) return;
+    if (busy || S.phase !== 'play' || !S.seen || !S.duration) return;
     if (tick) { stopTimer(); renderTurn(); return; }
     if (S.remaining <= 0) return;
     tick = setInterval(() => {
@@ -122,27 +124,23 @@
     $('teamList').innerHTML = S.teams.map((t, i) => `<div class="team"><span class="dot" style="--c:${COLORS[i]}"></span>${esc(t)}<button class="pink" data-del="${i}" title="Csapat törlése" aria-label="${esc(t)} törlése">✕</button></div>`).join('');
     $('duration').value = S.duration; $('length').value = S.steps;
   }
+  /* Sorrendben táruljon fel: dobás → felfedés → időzítő + "Kitaláltuk". Ami még nem elérhető, el van rejtve. Körönként újraindul. */
   function renderTurn() {
-    const over = S.phase === 'over', has = S.roll !== null, t = over ? S.winner : S.turn;
-    $('turnBadge').innerHTML = `<span class="dot" style="--c:${COLORS[t]}"></span> ${t + 1}. csapat`;
-    $('turnTitle').textContent = over ? S.teams[t] + ' nyert!' : S.teams[t] + ' jön!';
+    const over = S.phase === 'over', has = S.roll !== null, seen = has && S.seen && !over, t = over ? S.winner : S.turn, hide = (id, on) => $(id).classList.toggle('hidden', on);
+    $('turnBadge').innerHTML = `<span class="dot" style="--c:${COLORS[t]}"></span> ${esc(S.teams[t])}`;
     $('roundInfo').textContent = S.round + '. kör' + (over ? ' (vége)' : '');
     $('dice').textContent = has ? '🎲 ' + S.roll : '🎲';
-    $('roll').disabled = busy || over || has;
-    $('roll').textContent = has ? 'Ebben a körben már dobtál' : 'Dobok!';
-    $('category').textContent = has ? S.current.type : 'Feladat';
-    $('hint').textContent = has ? 'A feladatot csak a csapatod lássa!' : (over ? 'Vége a játéknak.' : 'Dobj a kockával, utána jön a feladat.');
-    $('word').textContent = has ? S.current.word : '???';
+    $('roll').disabled = busy || over || has; hide('roll', over);
+    hide('challenge', !has || over);
+    if (has) { $('category').textContent = S.current.type; $('word').textContent = S.current.word; }
     $('word').classList.toggle('hiddenword', !has || !S.shown);
-    $('reveal').textContent = has && S.shown ? '🙈 Szó elrejtése' : '👀 Szó felfedése';
-    $('reveal').disabled = !has || over;
-    $('timer').textContent = fmt();
-    $('startTimer').textContent = tick ? '⏸ Szünet' : (S.duration && has && S.remaining < S.duration && S.remaining > 0 ? '⏱ Folytatás' : '⏱ Időzítő');
-    $('startTimer').disabled = busy || over || !has || !S.duration;
-    $('success').disabled = busy || over || !has;
-    $('pass').disabled = busy || over;
-    $('feedback').textContent = S.msg || '';
-    $('progress').innerHTML = S.teams.map((n, i) => `<li class="${i === S.turn && !over ? 'cur' : ''}" style="--c:${COLORS[i]}"><span class="dot" style="--c:${COLORS[i]}"></span><span>${esc(n)}</span><span class="bar"><i style="width:${S.pos[i] / (S.steps - 1) * 100}%"></i></span><em>${S.pos[i] + 1}/${S.steps}</em></li>`).join('');
+    $('reveal').textContent = S.shown ? '🙈 Szó elrejtése' : '👀 Szó felfedése';
+    $('timer').textContent = fmt(); hide('timerBox', !seen || !S.duration);
+    $('startTimer').textContent = tick ? '⏸ Szünet' : (S.duration && S.remaining < S.duration && S.remaining > 0 ? '⏱ Folytatás' : '⏱ Időzítő');
+    hide('startTimer', !seen || !S.duration); $('startTimer').disabled = busy;
+    hide('success', !seen); $('success').disabled = busy;
+    hide('pass', over); $('pass').disabled = busy;
+    $('feedback').textContent = S.msg || ''; hide('feedback', !S.msg);
   }
   function show() { $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
   function renderAll() { renderSetup(); show(); if (S.phase !== 'setup') { renderTurn(); renderBoard(); } }
@@ -327,12 +325,11 @@
   $('length').onchange = () => { S.steps = +$('length').value; save(); };
   $('start').onclick = startGame;
   $('roll').onclick = rollDice;
-  $('reveal').onclick = () => { if (S.roll === null) return; S.shown = !S.shown; save(); renderTurn(); };
+  $('reveal').onclick = () => { if (S.roll === null) return; S.shown = !S.shown; if (S.shown) S.seen = true; save(); renderTurn(); };
   $('startTimer').onclick = toggleTimer;
   $('success').onclick = success;
   $('pass').onclick = pass;
   $('newGame').onclick = startNewGame;
-  $('reset').onclick = resetGame;
   $('rulesBtn').onclick = () => { $('rules').open = true; $('rules').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' }); };
   window.addEventListener('pagehide', stopTimer);   // minden változás már mentve van; itt nem írunk felül semmit
   if (window.ResizeObserver) new ResizeObserver(() => { if (S.phase !== 'setup' && layout && colsFor() !== layout.cols) renderBoard(); }).observe($('board'));

@@ -30,7 +30,7 @@ Helyben is megy: nyisd meg az `index.html`-t (vagy `python3 -m http.server`). F�
 Egyetlen játékmód van: erdei ösvény.
 
 1. Vegyetek fel legalább 2 csapatot (a ✕ gombbal törölhető), válasszatok köridőt és táblaméretet.
-2. A soron lévő csapat **körönként egyszer** dob, ezután kap egy feladatot (rajzolás, mutogatás, körülírás, rímelés).
+2. A soron lévő csapat **körönként egyszer** dob, ezután felfedheti a feladatot (rajzolás, mutogatás, körülírás, rímelés). A felület lépésenként tárul: dobás → szó felfedése → időzítő / Kitaláltuk / Passz. Egy szó egy játékban kategóriánként csak egyszer jön elő (két kategóriában ugyanaz a szó előfordulhat). A csapatnevek egyediek.
 3. Siker esetén a csapat kövét a dobás értékével léptetjük előre. Passzra a kő marad, a következő csapat jön.
 4. Aki először eléri a célmezőt, nyer.
 
@@ -42,7 +42,7 @@ A játékállapot (csapatok, kövek helye, aktuális kör, dobás, feladat, hát
 - Friss böngészőben (nincs még helyi mentés) a repóban lévő `words.json` látszik, de **nem mentődik el** magától: a repó későbbi bővítései így eljutnak ide. Az első szerkesztéssel jön létre a saját helyi lista.
 - A meglévő helyi listát semmi nem írja felül magától. Új alapszavakhoz a Szógyár **„Hiányzó szavak hozzáadása a közös listából”** gombját használd: ez csak pótol, nem töröl semmit.
 - A **„Közös szólista betöltése”** és az **import** felülírja a helyi listát, ezért megerősítést kér.
-- Megerősítést kér még: Új játék, Visszaállítás, csapat törlése, szó törlése, mentetlen szerkesztés elhagyása.
+- Megerősítést kér még: Új játék, csapat törlése, szó törlése, mentetlen szerkesztés elhagyása.
 
 A GitHub Pages statikus tárhely, ezért a böngészőből nem lehet közvetlenül visszaírni a repóba. A közösítés menete:
 

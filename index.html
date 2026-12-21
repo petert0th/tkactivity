@@ -35,32 +35,29 @@
   <section class="panel ctrlpanel">
     <div class="ctrl">
       <div class="gamehead">
-        <div><span class="badge" id="turnBadge">1. csapat</span><h2 id="turnTitle">Most ti jöttök!</h2><div class="small" id="roundInfo"></div></div>
-        <div class="dicebox"><div class="small">Dobás</div><div class="diceface" id="dice">🎲</div><button class="blue" id="roll">Dobok!</button></div>
+        <div><span class="badge" id="turnBadge"></span><div class="small" id="roundInfo"></div></div>
+        <div class="dicebox"><div class="diceface" id="dice">🎲</div><button class="blue" id="roll">Dobok!</button></div>
       </div>
 
-      <div class="challenge">
+      <div class="challenge hidden" id="challenge">
         <div class="badge" id="category">Feladat</div>
-        <p class="small" id="hint">A feladatot csak a csapatod lássa!</p>
+        <p class="small">A feladatot csak a csapatod lássa!</p>
         <h2 class="word hiddenword" id="word">???</h2>
         <button class="purple" id="reveal">👀 Szó felfedése</button>
-        <div class="timer" id="timer">01:00</div>
+        <div class="timer hidden" id="timerBox"><span id="timer">01:00</span></div>
       </div>
 
       <div class="actions">
-        <button id="startTimer">⏱ Időzítő</button>
-        <button class="green" id="success">🏆 Kitaláltuk!</button>
-        <button class="pink" id="pass">⏭ Passz, kapitány!</button>
+        <button id="startTimer" class="hidden">⏱ Időzítő</button>
+        <button class="green hidden" id="success">🏆 Kitaláltuk!</button>
+        <button class="pink" id="pass">⏭ Passz!</button>
       </div>
 
-      <div class="status" id="feedback" aria-live="polite">Dobj a kockával, aztán jön a feladat!</div>
-
-      <ul class="progress" id="progress"></ul>
+      <div class="status hidden" id="feedback" aria-live="polite"></div>
 
       <div class="row">
         <button class="blue" id="rulesBtn">📖 Szabályok</button>
         <button class="purple" id="newGame">Új játék</button>
-        <button class="pink" id="reset">Visszaállítás</button>
       </div>
     </div>
   </section>
@@ -74,12 +71,12 @@
 
 <section class="panel"><details id="rules"><summary>📖 Mini szabálykönyv</summary><ul>
 <li>Legalább két csapat, felváltva jöttök. Egy kör egy csapat egy próbálkozása.</li>
-<li>A soron lévő csapat <b>körönként egyszer</b> dob a kockával (újradobni nem lehet), a dobás után jön a feladat.</li>
+<li>A soron lévő csapat <b>körönként egyszer</b> dob a kockával (újradobni nem lehet), a dobás után fedi fel a feladatot, és onnantól indulhat az idő.</li>
 <li><b>Rajzolás:</b> rajzolj, beszéd és betűk nélkül. <b>Mutogatás:</b> beszéd és hangutánzás nélkül.</li>
 <li><b>Körülírás:</b> magyarázd el, de ne mondd ki a szót, szóelemeit vagy fordítását.</li>
 <li><b>Rímelés:</b> rímelő szavakkal/versikével segíts, a cél szó kimondása nélkül.</li>
 <li>A többiek döntik el, elfogadható-e a megoldás. A játék nem bíró, hanem káoszmenedzser.</li>
-<li>Siker esetén a csapat kövét a dobás értékével léptetjük előre az erdei ösvényen. Passz vagy sikertelen kör esetén a kő marad, a következő csapat jön.</li>
+<li>Siker esetén a csapat kövét a dobás értékével léptetjük előre az erdei ösvényen. Passz vagy sikertelen kör esetén a kő marad, és a következő csapat következik.</li>
 <li>Aki elsőként eléri a célmezőt, megnyeri a játékot.</li>
 <li>Házi szabályok szabadon, a barátságok kárára.</li></ul></details></section>
 
