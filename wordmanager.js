@@ -88,7 +88,7 @@
   $('newWord').onkeydown = e => { if (e.key === 'Enter') addWord(); };
 
   /* export / import */
-  $('exportWords').onclick = () => store.download('activity-szolista.json');
+  $('exportWords').onclick = () => store.download('rakrak-szolista.json');
   $('exportSharedWords').onclick = () => { store.download('words.json'); $('sharedStatus').textContent = 'words.json exportálva. Töltsd fel a GitHub repóba a HTML mellé (a régi helyére).'; };
   $('importWords').onchange = async e => {
     const f = e.target.files[0]; if (!f || !unlocked) { e.target.value = ''; return; }

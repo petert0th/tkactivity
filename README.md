@@ -1,4 +1,4 @@
-# ACTIVITY!!! 🌲
+# rákrák pleplep!!! 🌲
 
 Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság.
 
@@ -16,7 +16,6 @@ Statikus (sima HTML/CSS/JS) party játék, GitHub Pages-re és helyi megnyitásr
 | `words.json` | A közös szólista (ezt töltöd fel a repóba) |
 | `defaults.js` | A `words.json` másolata, hogy fájlból megnyitva / offline is legyen szólista (generált) |
 | `tools/sync-defaults.py` | `words.json` → `defaults.js` |
-| `activity-hungarian.html` | Átirányítás az `index.html`-re (a régi link ne törjön el) |
 
 ## GitHub Pages telepítés
 
@@ -39,7 +38,7 @@ A játékállapot (csapatok, kövek helye, aktuális kör, dobás, feladat, hát
 
 ## Szólista és megosztás
 
-- A Szógyár (lenyitható panel) és a játék **ugyanazt** a listát használja: localStorage kulcs `activity_custom_pool`, formátum `{ "kategória": ["szó", ...] }`, azonos a `words.json`-nal és a korábbi exportokkal.
+- A Szógyár (lenyitható panel) és a játék **ugyanazt** a listát használja: localStorage kulcs `rakrak_custom_pool`, formátum `{ "kategória": ["szó", ...] }`, azonos a `words.json`-nal és a korábbi exportokkal.
 - Friss böngészőben (nincs még helyi mentés) a repóban lévő `words.json` látszik, de **nem mentődik el** magától: a repó későbbi bővítései így eljutnak ide. Az első szerkesztéssel jön létre a saját helyi lista.
 - A meglévő helyi listát semmi nem írja felül magától. Új alapszavakhoz a Szógyár **„Hiányzó szavak hozzáadása a közös listából”** gombját használd: ez csak pótol, nem töröl semmit.
 - A **„Közös szólista betöltése”** és az **import** felülírja a helyi listát, ezért megerősítést kér.
@@ -62,7 +61,7 @@ Nem kell hozzá Supabase, bejelentkezés, token vagy külön adatbázis.
 
 ## Felület
 
-- Egyetlen oldal. A fejlécben az **ACTIVITY!!!** felirat egyben az **Új játék** gomb (megerősítéssel; beállítás közben inaktív).
+- Egyetlen oldal. A fejlécben az **rákrák pleplep!!!** felirat egyben az **Új játék** gomb (megerősítéssel; beállítás közben inaktív).
 - Alul két lenyitható panel: **Mini szabálykönyv** és **Szógyár**.
 
 ## Párbaj mód (két játékos)
@@ -73,7 +72,7 @@ Pontosan két csapatnál a beállításnál bekapcsolható. Egy-egy fős csapato
 - Csak a magyarázó lép, ha a feladat sikerült.
 - **Az utolsó kör mindig lejátszódik:** ha az első beér a célba, a második még egy kört kap.
 - Ha mindketten beérnek, az nyer, akinek több idő maradt. Idő nélkül vagy egyenlő időnél **döntő kör** jön (új szó; az nyer, aki megoldja, miközben a másik nem; ha mindketten vagy egyik sem, újra).
-- Állapot: `duel`, `fin`, `decider` kulcsok a `activity_game_state`-ben.
+- Állapot: `duel`, `fin`, `decider` kulcsok a `rakrak_game_state`-ben.
 
 ## Kitaláló csapat (3+ csapat)
 

@@ -1,5 +1,5 @@
 // Generált fájl: a words.json másolata. Ne szerkeszd kézzel, futtasd: python3 tools/sync-defaults.py
-window.ACTIVITY_DEFAULTS = {
+window.DEFAULT_WORDS = {
   "🎨 Rajzolás": [
     "napraforgó",
     "űrhajó",

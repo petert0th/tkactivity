@@ -1,9 +1,9 @@
 /* Közös szólistatár: a játék (index.html) és a Szógyár (words.html) is ezt használja.
-   Egyetlen localStorage kulcs: activity_custom_pool, séma: {kategória: [szavak]} (a régi exportokkal kompatibilis). */
+   Egyetlen localStorage kulcs: rakrak_custom_pool, séma: {kategória: [szavak]} (a régi exportokkal kompatibilis). */
 (function () {
   'use strict';
-  const KEY = 'activity_custom_pool';
-  const defaults = window.ACTIVITY_DEFAULTS;
+  const KEY = 'rakrak_custom_pool';
+  const defaults = window.DEFAULT_WORDS;
   const types = Object.keys(defaults);
   const lc = s => s.toLocaleLowerCase('hu');
   const cleanList = arr => { const seen = new Set(), out = []; for (const x of arr) { const v = String(x).trim(); if (!v || seen.has(lc(v))) continue; seen.add(lc(v)); out.push(v); } return out; };

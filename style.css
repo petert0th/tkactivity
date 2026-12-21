@@ -94,9 +94,9 @@ code{background:#0003;padding:1px 6px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* 3D kocka: a dobott szám a kocka tetején, felülnézetből */
-.die{width:84px;height:84px;perspective:360px;display:flex;align-items:center;justify-content:center;flex:none}
-.die .cube{--s:46px;position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transform:rotateX(-55deg) rotateY(0deg) rotateX(0deg) rotateX(0deg) rotateZ(0deg)}
-.die .face{position:absolute;inset:0;border-radius:9px;background:linear-gradient(145deg,#fbf3d9,#e2d3a3);border:2px solid #14271d;box-shadow:inset 0 0 0 2px #fff6,inset 0 -3px 0 #c9b88088;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:7px;backface-visibility:hidden}
+.die{width:84px;height:84px;-webkit-perspective:360px;perspective:360px;display:flex;align-items:center;justify-content:center;flex:none}
+.die .cube{--s:46px;position:relative;width:var(--s);height:var(--s);-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform;transform:rotateX(-55deg) rotateY(0deg) rotateX(0deg) rotateX(0deg) rotateZ(0deg)}
+.die .face{position:absolute;inset:0;border-radius:9px;background:linear-gradient(145deg,#fbf3d9,#e2d3a3);border:2px solid #14271d;box-shadow:inset 0 0 0 2px #fff6,inset 0 -3px 0 #c9b88088;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:7px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .die .face i{width:8px;height:8px;border-radius:50%}
 .die .face i.on{background:#203426;box-shadow:inset -1px -2px 0 #0007}
 .die .face.q{display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:#a49a70}

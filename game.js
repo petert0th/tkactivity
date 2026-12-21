@@ -1,10 +1,10 @@
-/* ACTIVITY!!! játéklogika. Egyetlen játékmód: erdei ösvény + dobás + léptetés.
+/* rákrák pleplep!!! játéklogika. Egyetlen játékmód: erdei ösvény + dobás + léptetés.
    A teljes játékállapot (S) egy objektum, minden változás után localStorage-ba kerül,
    így a Szógyárból visszatérve / újratöltés után is ugyanott folytatódik (és nem lehet újradobni). */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const KEY = 'activity_game_state';
+  const KEY = 'rakrak_game_state';
   const COLORS = ['#2f9e55', '#8756d1', '#d9453b', '#3b7fd9', '#f0c93a', '#f08a2b', '#f4f0e4', '#8a5a35'];
   const TEXTC = ['#fff', '#fff', '#fff', '#fff', '#14271d', '#14271d', '#14271d', '#fff'];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -69,7 +69,7 @@
     S.current = pickWord(); S.shown = false; S.seen = false; S.remaining = S.duration; S.msg = '';
     save();
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !$('cube').animate) { renderTurn(); return; }
+    if (reduce) { renderTurn(); return; }
     rolling = true; renderTurn(); tumble(S.roll, () => { rolling = false; renderTurn(); });
   }
   /* Párbaj: a kör végén (a második játékos után) dől el, ki nyert. Az első játékos célba érése nem vet véget a játéknak. */
@@ -179,19 +179,33 @@
   let dieShown;
   function setDie(n) {
     const cube = $('cube'); if (dieShown === n) return; dieShown = n;
-    cube.getAnimations && cube.getAnimations().forEach(a => a.cancel());
+    stopDieAnim();
     cube.innerHTML = [1, 2, 3, 4, 5, 6].map(k => faceHTML(k, n === null && k === 1)).join('');
     cube.style.transform = dieT(n === null ? 1 : n);
   }
+  /* A pörgés requestAnimationFrame-mel megy, kockánként beállított inline transformmal (nem Web Animations API-val),
+     mert az iOS Safari a 3D transformok animálásánál ezt megbízhatóbban kezeli. */
+  let dieRaf = 0;
+  function stopDieAnim() { if (dieRaf) cancelAnimationFrame(dieRaf); dieRaf = 0; $('die').style.transform = ''; }
   function tumble(n, done) {
-    const cube = $('cube'), d = $('die'); dieShown = n;
+    const cube = $('cube'), d = $('die'), T = 1300; dieShown = n; stopDieAnim();
     cube.innerHTML = [1, 2, 3, 4, 5, 6].map(k => faceHTML(k, false)).join('');
     const sy = (Math.random() < .5 ? -1 : 1) * (360 + Math.floor(Math.random() * 2) * 360), sx = (Math.random() < .5 ? -1 : 1) * (540 + Math.floor(Math.random() * 2) * 360);
-    cube.style.transform = dieT(n);
-    const a = cube.animate([{ transform: dieT(n, sy, sx) }, { transform: dieT(n, 0, 0) }], { duration: 1300, easing: 'cubic-bezier(.15,.7,.25,1)' });
-    d.animate([{ transform: 'translateY(0) scale(1)', offset: 0 }, { transform: 'translateY(-34px) scale(1.12)', offset: .3 }, { transform: 'translateY(0) scale(1)', offset: .62 }, { transform: 'translateY(-9px)', offset: .8 }, { transform: 'translateY(0)', offset: 1 }], { duration: 1300, easing: 'ease-in-out' });
-    let fin = false; const end = () => { if (fin) return; fin = true; done(); };
-    a.onfinish = end; setTimeout(end, 1500);
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    let fin = false;
+    const end = () => { if (fin) return; fin = true; stopDieAnim(); cube.style.transform = dieT(n); done(); };
+    const t0 = performance.now();
+    cube.style.transform = dieT(n, sy, sx);
+    const frame = now => {
+      if (fin) return;
+      const t = Math.min(1, (now - t0) / T), p = 1 - ease(t);
+      cube.style.transform = dieT(n, sy * p, sx * p);
+      const hop = t < .62 ? Math.sin(Math.PI * t / .62) : 0, hop2 = t >= .62 && t < 1 ? Math.sin(Math.PI * (t - .62) / .38) * .26 : 0;
+      d.style.transform = `translateY(${(-34 * (hop + hop2)).toFixed(1)}px) scale(${(1 + .12 * hop).toFixed(3)})`;
+      if (t < 1) dieRaf = requestAnimationFrame(frame); else end();
+    };
+    dieRaf = requestAnimationFrame(frame);
+    setTimeout(end, T + 400);                                   // ha a lap háttérben van és a rAF áll, akkor is lefusson a lezárás
   }
   function renderTurn() {
     const over = S.phase === 'over', has = S.roll !== null, seen = has && S.seen && !over, t = over ? S.winner : S.turn, hide = (id, on) => $(id).classList.toggle('hidden', on);
