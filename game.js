@@ -1,3 +1,4 @@
+const $ = id => document.getElementById(id);
 /* ACTIVITY!!! játéklogika. Egyetlen játékmód: erdei ösvény + dobás + léptetés.
    A teljes játékállapot (S) egy objektum, minden változás után localStorage-ba kerül,
    így a Szógyárból visszatérve / újratöltés után is ugyanott folytatódik (és nem lehet újradobni). */

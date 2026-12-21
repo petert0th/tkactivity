@@ -1,3 +1,4 @@
+const $ = id => document.getElementById(id);
 /* Szógyár: szólista-kezelő oldal. Ugyanazt a WordStore-t (és localStorage kulcsot) használja, mint a játék. */
 (function () {
   'use strict';
