@@ -202,7 +202,7 @@
     hide('actions', choose); hide('guessBox', !choose);
     if (choose) $('guessBtns').innerHTML = S.teams.map((n, i) => `<button class="${i === S.turn ? 'green' : 'blue'}" data-g="${i}"><span class="dot" style="--c:${COLORS[i]}"></span>${esc(n)}${i === S.turn ? ' (a saját csapat)' : ''}</button>`).join('');
     hide('success', !seen); $('success').disabled = busy;
-    hide('pass', over); $('pass').disabled = busy;
+    hide('pass', over || !seen); $('pass').disabled = busy;
     $('feedback').textContent = S.msg || ''; hide('feedback', !S.msg);
   }
   function show() { $('newGame').disabled = S.phase === 'setup'; $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
