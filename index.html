@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#19152b">
+<title>Activity Party – magyar társasjáték</title>
+<style>
+:root{--bg:#19152b;--panel:#27213d;--ink:#fff8ee;--muted:#c8bfdc;--pink:#ff6584;--mint:#68f0c1;--yellow:#ffd166;--blue:#77b7ff;--purple:#b99aff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#35284e,var(--bg) 60%);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 10px;text-align:center}h1{margin:0;font-size:clamp(2rem,7vw,3.4rem);letter-spacing:-.06em}h1 span{color:var(--mint)}header p{margin:4px;color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:14px}.panel{background:#27213ddd;border:1px solid #ffffff20;border-radius:20px;padding:18px;box-shadow:0 12px 35px #0002}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:5px}input,select,button{font:inherit;border-radius:12px;border:1px solid #ffffff28;padding:12px;background:#19152b;color:var(--ink);width:100%}button{cursor:pointer;background:var(--mint);color:#171329;font-weight:800;border:0;transition:transform .12s}button:active{transform:scale(.97)}button.secondary{background:#ffffff12;color:var(--ink);border:1px solid #ffffff25}button.pink{background:var(--pink)}button.yellow{background:var(--yellow)}.teams{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.team{padding:10px 14px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff20;display:flex;gap:10px;align-items:center}.team strong{color:var(--mint)}.board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.tile{min-height:70px;border-radius:13px;background:#ffffff10;border:1px solid #ffffff18;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:.8rem;color:var(--muted);position:relative}.tile .num{position:absolute;top:4px;left:7px;font-size:.65rem;opacity:.5}.tile.active{outline:3px solid var(--mint);background:#68f0c122;color:white}.tile.finish{background:#ffd16620;color:var(--yellow)}.tile .marker{font-size:1.2rem;display:block}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.badge{display:inline-block;padding:6px 11px;border-radius:99px;background:#68f0c122;color:var(--mint);font-weight:800}.challenge{text-align:center;padding:20px 10px}.challenge h2{font-size:clamp(1.7rem,6vw,3rem);margin:10px 0}.word{font-size:clamp(2rem,8vw,4rem);font-weight:900;letter-spacing:-.04em;color:var(--yellow);overflow-wrap:anywhere}.hiddenword{filter:blur(12px);user-select:none}.timer{font-size:2rem;font-weight:900;color:var(--pink)}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.small{font-size:.85rem;color:var(--muted)}details summary{cursor:pointer;font-weight:800;color:var(--yellow)}details p,details li{color:var(--muted)}.hidden{display:none!important}@media(max-width:560px){.board{grid-template-columns:repeat(4,1fr)}.tile{min-height:60px}.actions{grid-template-columns:1fr}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>ACTI<span>VITY</span></h1><p>Magyar partyjáték • A szabályokat ti őrzitek 😄</p></header>
+<main>
+<section class="panel" id="setup">
+<h2>🎲 Játék indítása</h2>
+<div class="row"><div><label>Csapat neve</label><input id="teamName" placeholder="Pl. Zsenik" maxlength="24"></div><div style="flex:0.5"><label>&nbsp;</label><button id="addTeam" class="secondary">+ Csapat</button></div></div>
+<div class="teams" id="teamList"></div>
+<div class="row" style="margin-top:14px"><div><label>Köridő</label><select id="duration"><option value="60">60 másodperc</option><option value="90">90 másodperc</option><option value="120">120 másodperc</option><option value="0">Idő nélkül</option></select></div><div><label>Játékhossz</label><select id="length"><option value="30">30 mező</option><option value="40" selected>40 mező</option><option value="50">50 mező</option></select></div><div><label>Játékstílus</label><select id="style"><option value="classic">Táblás Activity</option><option value="points">Pontgyűjtő party</option></select></div></div>
+<button id="start" style="margin-top:14px">Induljon a játék!</button>
+<p class="small">Legalább 2 csapat ajánlott. A szavak helyben, véletlenszerűen kerülnek elő, internetkapcsolat nem kell.</p>
+</section>
+<section class="panel hidden" id="play">
+<div class="gamehead"><div><span class="badge" id="turnBadge">1. csapat</span><h2 id="turnTitle">Most ti jöttök!</h2></div><div><div class="small">Dobás</div><div class="word" id="dice">🎲</div><button class="secondary" id="roll">Dobok!</button></div></div>
+<div class="board" id="board" style="margin:18px 0"></div>
+<div class="challenge">
+<div class="badge" id="category">Mutogatás</div>
+<div class="small" id="hint">A feladatot csak a csapatod lássa!</div>
+<h2 class="word hiddenword" id="word">???</h2>
+<button class="secondary" id="reveal" style="max-width:220px">Szó felfedése / elrejtése</button>
+<div class="timer" id="timer">01:00</div>
+</div>
+<div class="actions"><button class="yellow" id="startTimer">⏱ Időzítő indítása</button><button id="success">✅ Kitaláltuk!</button><button class="pink" id="pass">⏭ Passz / nem sikerült</button></div>
+<p class="small" id="feedback">Dobj, nézd meg a feladatot, majd indulhat a kör. A sikeres körben a dobás értékével léptek.</p>
+<div class="row"><button class="secondary" id="rulesBtn">📖 Szabályok</button><button class="secondary" id="newGame">Új játék</button><button class="secondary" id="reset">Visszaállítás</button></div>
+</section>
+<section class="panel"><details id="rules"><summary>📖 Mini szabálykönyv</summary>
+<ul><li>Alkossatok legalább két csapatot. Felváltva kerül sorra minden csapat.</li><li>A soron lévő csapat dob, majd húz egy véletlen feladatot.</li><li><b>Rajzolás:</b> rajzolj, beszéd és betűk nélkül. <b>Mutogatás:</b> beszéd és hangutánzás nélkül.</li><li><b>Körülírás:</b> magyarázd el a szót, de ne mondd ki, ne használd a szó részeit vagy közvetlen fordítását.</li><li><b>Rímelés:</b> csak rímelő szavakkal/versikével segíthetsz, a cél szó kimondása nélkül.</li><li>A többiek döntik el, elfogadható-e a megoldás, volt-e szabályszegés, illetve jár-e a lépés. A játék nem bíró.</li><li>Siker esetén a csapat a dobás értékével lép. Passznál nincs lépés. A célmező elérésével vagy túllépésével nyer a csapat.</li><li>Ha pontgyűjtő módot választottatok, minden siker 1 pont, a legtöbb pont nyer a megbeszélt körszám után.</li><li>Szabadon házi szabályozhatjátok a tiltott szavakat, időt, passzokat és a vitás helyzeteket.</li></ul></details></section>
+</main>
+<script>
+const pool={
+'🎨 Rajzolás':['napraforgó','űrhajó','papucs','szivárvány','fogorvos','hóember','villamos','születésnap','szemüveg','kaktusz','tűzijáték','horgászbot','porszívó','csillagvizsgáló','palacsinta','felhőkarcoló','szúnyog','korcsolya','térkép','kémény'],
+'🎭 Mutogatás':['kenguru','fogmosás','elalvás a buszon','tüsszentés','szörfözés','szakács','robot','sárkány','lottónyeremény','hajléktalan pingvin','szelfizés','súlyemelés','késés','búvárkodás','tánctanár','zombi','hóesés','szúnyogcsípés','színész','kutyasétáltatás'],
+'🗣️ Körülírás':['Balaton','gulyásleves','Rubik-kocka','Lánchíd','paprika','forint','túró rudi','hétfő','személyi igazolvány','MÁV','tűzoltó','könyvtár','villám','kávéfőző','fakanál','szilveszter','szomszéd','szerencse','szabadság','kifli'],
+'🎵 Rímelés':['macska','ablak','vonat','barack','király','cipő','csiga','pohár','tenger','hajó','asztal','róka','szerelem','körte','csillag','hinta','kacsa','álom','ház','labda']
+};
+const types=Object.keys(pool);let teams=[],pos=[],scores=[],turn=0,steps=40,style='classic',duration=60,remaining=60,tick=null,current=null,shown=false,rolled=0;
+const $=id=>document.getElementById(id);
+function renderTeams(){$('teamList').innerHTML=teams.map((t,i)=>`<div class="team"><strong>${i+1}.</strong>${esc(t)} <span class="small">${scores[i]||0} pont</span></div>`).join('')}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('addTeam').onclick=()=>{let n=$('teamName').value.trim();if(!n)n='Csapat '+(teams.length+1);if(teams.length<8){teams.push(n);scores.push(0);pos.push(0);$('teamName').value='';renderTeams()}};
+$('teamName').onkeydown=e=>{if(e.key==='Enter')$('addTeam').click()};
+function draw(){let type=types[Math.floor(Math.random()*types.length)];let word=pool[type][Math.floor(Math.random()*pool[type].length)];current={type,word};shown=false;$('category').textContent=type;$('word').textContent=word;$('word').classList.add('hiddenword');$('reveal').textContent='Szó felfedése';$('hint').textContent='A feladatot csak a csapatod lássa!';remaining=duration;updateTimer()}
+function board(){let b=$('board');b.innerHTML='';for(let i=0;i<steps;i++){let t=document.createElement('div');t.className='tile'+(i===steps-1?' finish':'');let marks=teams.map((_,j)=>pos[j]===i?['🟢','🟣','🔴','🔵','🟡','🟠','⚪','🟤'][j]:'').join('');t.innerHTML=`<span class="num">${i+1}</span>${i===steps-1?'🏁 CÉL':''}<span class="marker">${marks}</span>`;b.append(t)}}
+function next(){turn=(turn+1)%teams.length;$('turnBadge').textContent=(turn+1)+'. csapat';$('turnTitle').textContent=teams[turn]+' jön!';$('feedback').textContent='Dobás, feladat, rajta!';draw();board()}
+$('start').onclick=()=>{if(teams.length<2){alert('Adj hozzá legalább két csapatot!');return}duration=+$('duration').value;steps=+$('length').value;style=$('style').value;$('setup').classList.add('hidden');$('play').classList.remove('hidden');turn=0;next()};
+$('roll').onclick=()=>{rolled=1+Math.floor(Math.random()*6);$('dice').textContent='🎲 '+rolled;draw();$('feedback').textContent='A dobás '+rolled+'. Rejtsd el a szót a többiek elől, majd induljon az idő!';};
+$('reveal').onclick=()=>{shown=!shown;$('word').classList.toggle('hiddenword',!shown);$('reveal').textContent=shown?'Szó elrejtése':'Szó felfedése'};
+function updateTimer(){$('timer').textContent=duration?`${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`:'∞';}
+$('startTimer').onclick=()=>{if(!duration)return;if(tick){clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Folytatás';return} $('startTimer').textContent='⏸ Szünet';tick=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Időzítő indítása';$('feedback').textContent='Lejárt az idő! A csapat dönt a kör eredményéről.'}},1000)};
+function stop(){if(tick)clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Időzítő indítása'}
+$('success').onclick=()=>{stop();if(style==='points')scores[turn]++;else{pos[turn]=Math.min(steps-1,pos[turn]+rolled);if(pos[turn]===steps-1){board();$('feedback').textContent='🏆 '+teams[turn]+' nyert!';renderTeams();return}}renderTeams();next()};
+$('pass').onclick=()=>{stop();$('feedback').textContent='Ez most nem sikerült. Következő csapat!';next()};
+$('newGame').onclick=()=>{stop();$('play').classList.add('hidden');$('setup').classList.remove('hidden')};
+$('reset').onclick=()=>{stop();pos=teams.map(()=>0);scores=teams.map(()=>0);turn=0;next();renderTeams()};
+$('rulesBtn').onclick=()=>{$('rules').open=true;$('rules').scrollIntoView({behavior:'smooth'})};
+</script>
+</body></html>
