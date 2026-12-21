@@ -9,7 +9,8 @@ Statikus (sima HTML/CSS/JS) party játék, GitHub Pages-re és helyi megnyitásr
 | Fájl | Mire jó |
 |---|---|
 | `index.html`, `game.js` | A játék: csapatok, kocka, erdei tábla, feladatok, időzítő |
-| `words.html`, `wordmanager.js` | **Szógyár**: külön oldal a szólista kezelésére |
+| `wordmanager.js` | **Szógyár**: a játékoldal alján lenyitható panel a szólista kezelésére (`index.html#szogyar` közvetlenül kinyitja) |
+| `words.html` | Csak átirányítás az `index.html#szogyar` címre (régi linkek miatt) |
 | `store.js` | Közös szólistatár, a játék és a Szógyár is ezt használja |
 | `style.css` | Közös kinézet |
 | `words.json` | A közös szólista (ezt töltöd fel a repóba) |
@@ -34,11 +35,11 @@ Egyetlen játékmód van: erdei ösvény.
 3. Siker esetén a csapat kövét a dobás értékével léptetjük előre. Passzra a kő marad, a következő csapat jön.
 4. Aki először eléri a célmezőt, nyer.
 
-A játékállapot (csapatok, kövek helye, aktuális kör, dobás, feladat, hátralévő idő) a böngészőben mentődik, így a Szógyárba átlépve vagy újratöltve ugyanott folytatódik, és nem lehet újradobni.
+A játékállapot (csapatok, kövek helye, aktuális kör, dobás, feladat, hátralévő idő) a böngészőben mentődik, így a Szógyár megnyitása vagy az újratöltés után ugyanott folytatódik, és nem lehet újradobni.
 
 ## Szólista és megosztás
 
-- A Szógyár (`words.html`) és a játék **ugyanazt** a listát használja: localStorage kulcs `activity_custom_pool`, formátum `{ "kategória": ["szó", ...] }`, azonos a `words.json`-nal és a korábbi exportokkal.
+- A Szógyár (lenyitható panel) és a játék **ugyanazt** a listát használja: localStorage kulcs `activity_custom_pool`, formátum `{ "kategória": ["szó", ...] }`, azonos a `words.json`-nal és a korábbi exportokkal.
 - Friss böngészőben (nincs még helyi mentés) a repóban lévő `words.json` látszik, de **nem mentődik el** magától: a repó későbbi bővítései így eljutnak ide. Az első szerkesztéssel jön létre a saját helyi lista.
 - A meglévő helyi listát semmi nem írja felül magától. Új alapszavakhoz a Szógyár **„Hiányzó szavak hozzáadása a közös listából”** gombját használd: ez csak pótol, nem töröl semmit.
 - A **„Közös szólista betöltése”** és az **import** felülírja a helyi listát, ezért megerősítést kér.
@@ -57,3 +58,9 @@ Nem kell hozzá Supabase, bejelentkezés, token vagy külön adatbázis.
 - A játékállapot és a szólista böngészőnként / eszközönként külön mentődik (localStorage). Két eszköz között a `words.json` export a híd.
 - Privát böngészőablakban a mentés nem biztos, hogy megmarad.
 - Mozgáskorlátozás-barát: ha a rendszer „kevesebb mozgást” kér, a kövek animáció nélkül ugranak a helyükre.
+
+
+## Felület
+
+- Egyetlen oldal. A fejlécben az **ACTIVITY!!!** felirat egyben az **Új játék** gomb (megerősítéssel; beállítás közben inaktív).
+- Alul két lenyitható panel: **Mini szabálykönyv** és **Szógyár**.

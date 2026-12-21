@@ -143,7 +143,7 @@
     hide('pass', over); $('pass').disabled = busy;
     $('feedback').textContent = S.msg || ''; hide('feedback', !S.msg);
   }
-  function show() { $('newGame').classList.toggle('hidden', S.phase === 'setup'); $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
+  function show() { $('newGame').disabled = S.phase === 'setup'; $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
   function renderAll() { renderSetup(); show(); if (S.phase !== 'setup') { renderTurn(); renderBoard(); } }
 
   /* ---------- tábla: elrendezés ---------- */

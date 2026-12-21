@@ -105,6 +105,9 @@
   }));
   window.addEventListener('beforeunload', e => { if (!leaving && hasDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
+  const openFromHash = () => { if (location.hash === '#szogyar') { $('wordsPanel').open = true; $('szogyar').scrollIntoView(); } };
+  openFromHash(); window.addEventListener('hashchange', openFromHash);
+
   renderAll();
   if (store.source === 'default') $('saveStatus').textContent = '💾 Még nincs saját mentés: az alaplista látszik. Az első módosítással ebben a böngészőben létrejön a saját listád.';
   store.init().then(() => { if (!hasDirty()) { renderAll(); if (store.source === 'shared') $('saveStatus').textContent = '💾 Még nincs saját mentés: a repóban lévő közös words.json látszik. Az első módosítással létrejön a saját helyi listád.'; } });
