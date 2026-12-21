@@ -41,7 +41,7 @@
   function load() { try { return sanitize(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return fresh(); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* privát mód: a játék memóriában megy tovább */ } }
 
-  let S = load(), tick = null, busy = false, animToken = 0, layout = null;
+  let S = load(), tick = null, busy = false, rolling = false, animToken = 0, layout = null;
 
   /* ---------- játékszabályok ---------- */
   function pickWord() {
@@ -58,11 +58,13 @@
   function resetRun() { S.pos = S.teams.map(() => 0); S.turn = 0; S.round = 1; S.roll = null; S.current = null; S.shown = false; S.seen = false; S.used = {}; S.winner = null; S.remaining = S.duration; S.msg = ''; }
 
   function rollDice() {
-    if (busy || S.phase !== 'play' || S.roll !== null) return;   // körönként egyszer; a zárolás szinkron, dupla kattintás nem jut át
+    if (busy || rolling || S.phase !== 'play' || S.roll !== null) return;   // körönként egyszer; a zárolás szinkron, dupla kattintás nem jut át
     S.roll = 1 + Math.floor(Math.random() * 6);
     S.current = pickWord(); S.shown = false; S.seen = false; S.remaining = S.duration; S.msg = '';
-    save(); renderTurn();
-    const d = $('die'); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop');
+    save();
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !$('cube').animate) { renderTurn(); return; }
+    rolling = true; renderTurn(); tumble(S.roll, () => { rolling = false; renderTurn(); });
   }
   function success() {
     if (busy || S.phase !== 'play' || !S.seen) return;
@@ -126,13 +128,34 @@
     $('duration').value = S.duration; $('length').value = S.steps;
   }
   /* Sorrendben táruljon fel: dobás → felfedés → időzítő + "Kitaláltuk". Ami még nem elérhető, el van rejtve. Körönként újraindul. */
+  /* 3D kocka: 6 lap, a dobott lap forgatódik felülre; a nézet felülről döntött */
+  const TILT = 'rotateX(-55deg)';
+  const TOPROT = { 1: [0, 0], 2: [90, 0], 5: [-90, 0], 3: [0, -90], 4: [0, 90], 6: [180, 0] };   // [rotateX, rotateZ], hogy az adott lap kerüljön felülre
+  const dieT = (n, sy = 0, sx = 0) => { const r = TOPROT[n]; return `${TILT} rotateY(${sy}deg) rotateX(${sx}deg) rotateX(${r[0]}deg) rotateZ(${r[1]}deg)`; };
+  function faceHTML(n, q) { return `<div class="face f${n}${q ? ' q' : ''}">` + (q ? '?' : Array.from({ length: 9 }, (_, i) => `<i${PIPS[n].includes(i) ? ' class="on"' : ''}></i>`).join('')) + '</div>'; }
+  let dieShown;
+  function setDie(n) {
+    const cube = $('cube'); if (dieShown === n) return; dieShown = n;
+    cube.getAnimations && cube.getAnimations().forEach(a => a.cancel());
+    cube.innerHTML = [1, 2, 3, 4, 5, 6].map(k => faceHTML(k, n === null && k === 1)).join('');
+    cube.style.transform = dieT(n === null ? 1 : n);
+  }
+  function tumble(n, done) {
+    const cube = $('cube'), d = $('die'); dieShown = n;
+    cube.innerHTML = [1, 2, 3, 4, 5, 6].map(k => faceHTML(k, false)).join('');
+    const sy = (Math.random() < .5 ? -1 : 1) * (360 + Math.floor(Math.random() * 2) * 360), sx = (Math.random() < .5 ? -1 : 1) * (540 + Math.floor(Math.random() * 2) * 360);
+    cube.style.transform = dieT(n);
+    const a = cube.animate([{ transform: dieT(n, sy, sx) }, { transform: dieT(n, 0, 0) }], { duration: 1300, easing: 'cubic-bezier(.15,.7,.25,1)' });
+    d.animate([{ transform: 'translateY(0) scale(1)', offset: 0 }, { transform: 'translateY(-34px) scale(1.12)', offset: .3 }, { transform: 'translateY(0) scale(1)', offset: .62 }, { transform: 'translateY(-9px)', offset: .8 }, { transform: 'translateY(0)', offset: 1 }], { duration: 1300, easing: 'ease-in-out' });
+    let fin = false; const end = () => { if (fin) return; fin = true; done(); };
+    a.onfinish = end; setTimeout(end, 1500);
+  }
   function renderTurn() {
     const over = S.phase === 'over', has = S.roll !== null, seen = has && S.seen && !over, t = over ? S.winner : S.turn, hide = (id, on) => $(id).classList.toggle('hidden', on);
     $('turnBadge').innerHTML = `<span class="dot" style="--c:${COLORS[t]}"></span> ${esc(S.teams[t])}`;
-    $('dice').textContent = has ? S.roll : ''; $('die').classList.toggle('blank', !has);
-    $('die').innerHTML = has ? Array.from({ length: 9 }, (_, i) => `<i${PIPS[S.roll].includes(i) ? ' class="on"' : ''}></i>`).join('') : '?';
-    $('roll').disabled = busy || over || has; hide('roll', over);
-    hide('challenge', !has || over);
+    if (!rolling) { $('dice').textContent = has ? S.roll : ''; setDie(has ? S.roll : null); }
+    $('roll').disabled = busy || rolling || over || has; hide('roll', over);
+    hide('challenge', !has || rolling || over);
     if (has) { $('category').textContent = S.current.type; $('word').textContent = S.current.word; }
     $('word').classList.toggle('hiddenword', !has || !S.shown);
     $('reveal').textContent = S.shown ? '🙈 Szó elrejtése' : '👀 Szó felfedése';
