@@ -64,3 +64,17 @@ Nem kell hozzá Supabase, bejelentkezés, token vagy külön adatbázis.
 
 - Egyetlen oldal. A fejlécben az **ACTIVITY!!!** felirat egyben az **Új játék** gomb (megerősítéssel; beállítás közben inaktív).
 - Alul két lenyitható panel: **Mini szabálykönyv** és **Szógyár**.
+
+## Párbaj mód (két játékos)
+
+Pontosan két csapatnál a beállításnál bekapcsolható. Egy-egy fős csapatoknál a másik játékos a kitaláló, ezért:
+
+- **Közös dobás körönként:** az első játékos dob, a második ugyanazt az értéket kapja (új szóval). A kocka szerencséje így nem dönt.
+- Csak a magyarázó lép, ha a feladat sikerült.
+- **Az utolsó kör mindig lejátszódik:** ha az első beér a célba, a második még egy kört kap.
+- Ha mindketten beérnek, az nyer, akinek több idő maradt. Idő nélkül vagy egyenlő időnél **döntő kör** jön (új szó; az nyer, aki megoldja, miközben a másik nem; ha mindketten vagy egyik sem, újra).
+- Állapot: `duel`, `fin`, `decider` kulcsok a `activity_game_state`-ben.
+
+## Kitaláló csapat (3+ csapat)
+
+Három vagy több csapatnál (párbajon kívül) a „Kitaláltuk!” után megkérdezi a játék, melyik csapat találta ki a szót (a Mégse visszalép). A magyarázó csapat a dobás értékével lép; ha másik csapat találta ki, az a dobás felével, felfelé kerekítve. Ha mindketten célba érnek ugyanabban a körben, a magyarázó csapat nyer. Két csapatnál vagy párbajban nincs kérdés.

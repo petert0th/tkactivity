@@ -9,7 +9,7 @@
 </head>
 <body>
 
-<header class="mainhead"><h1><button class="titlebtn" id="newGame" title="Új játék" aria-label="Új játék indítása"><i>r</i><i>á</i><i>k</i><i>r</i><i>á</i><i>k</i><span><i>p</i><i>l</i><i>e</i><i>p</i><i>l</i><i>e</i><i>p</i><i>!</i><i>!</i><i>!</i></span></button></h1></header>
+<header class="mainhead"><h1><button class="titlebtn" id="newGame" title="Új játék" aria-label="Új játék indítása"><i>r</i><i>á</i><i>k</i><i>r</i><i>á</i><i>k</i><span><i>p</i><i>l</i><i>e</i><i>p</i><i>l</i><i>e</i><i>p</i><i class="c">!</i><i>!</i><i class="c">!</i></span></button></h1></header>
 
 <main>
 
@@ -24,6 +24,7 @@
   <div><label for="duration">Köridő</label><select id="duration"><option value="60">60 mp</option><option value="90">90 mp</option><option value="120">120 mp</option><option value="0">Idő nélkül, mint a szégyen</option></select></div>
   <div><label for="length">Táblaméret</label><select id="length"><option value="30">30 mező</option><option value="40" selected>40 mező</option><option value="50">50 mező</option></select></div>
 </div>
+<label class="duelrow hidden" id="duelRow"><input type="checkbox" id="duel"><span><b>Párbaj</b>: két játékos, egy-egy fős csapat. A dobás közös, és mindketten ugyanannyit lépnek.</span></label>
 <button class="green" id="start" style="margin-top:14px">🚀 Kezdődjék a társasági leépülés!</button>
 <p class="small">Legalább 2 csapat kell. A szólistát lent, a <a href="#szogyar" style="color:#f0d99c">Szógyárban</a> szerkesztheted, a játék ugyanazt használja.</p>
 </section>
@@ -48,10 +49,16 @@
         <div class="timer hidden" id="timerBox"><span id="timer">01:00</span></div>
       </div>
 
-      <div class="actions">
+      <div class="actions" id="actions">
         <button id="startTimer" class="hidden">⏱ Időzítő</button>
         <button class="green hidden" id="success">🏆 Kitaláltuk!</button>
         <button class="pink" id="pass">⏭ Passz!</button>
+      </div>
+
+      <div class="guessbox hidden" id="guessBox">
+        <p class="guessq">Ki találta ki?</p>
+        <div class="guessbtns" id="guessBtns"></div>
+        <button class="purple" id="guessCancel">↩ Mégse</button>
       </div>
 
       <div class="status hidden" id="feedback" aria-live="polite"></div>
@@ -73,7 +80,15 @@
 <li><b>Rímelés:</b> rímelő szavakkal/versikével segíts, a cél szó kimondása nélkül.</li>
 <li>A többiek döntik el, elfogadható-e a megoldás. A játék nem bíró, hanem káoszmenedzser.</li>
 <li>Siker esetén a csapat kövét a dobás értékével léptetjük előre az erdei ösvényen. Passz vagy sikertelen kör esetén a kő marad, és a következő csapat következik.</li>
-<li>Aki elsőként eléri a célmezőt, megnyeri a játékot.</li>
+<li><b>Három vagy több csapatnál</b> a „Kitaláltuk!” után megadjátok, melyik csapat találta ki a szót. A magyarázó csapat a dobás értékével lép, a kitaláló csapat (ha másik csapat volt) a dobás felével, felfelé kerekítve, vagyis legalább eggyel. Ha a magyarázó csapat saját tagjai találták ki, nincs külön jutalom.</li>
+<li>Aki elsőként eléri a célmezőt, megnyeri a játékot. Ha ugyanabban a körben a magyarázó és a kitaláló is beér, a magyarázó csapat nyer.</li>
+<li><b>Párbaj</b> (két játékos, egy-egy fős csapat; a beállításnál kapcsolható be): a másik játékos a kitaláló, ezért kiegyenlített a játék.
+<ul>
+<li>Körönként <b>egyszer dobunk, és a dobás közös</b>: az első játékos dob, a második ugyanazt az értéket kapja. A kocka szerencséje tehát nem dönt, csak az, hogy ki oldja meg a feladatát.</li>
+<li>Egy körben mindketten egyszer magyaráztok és egyszer találgattok. Csak a magyarázó lép, ha a másik kitalálta.</li>
+<li><b>Az utolsó kör mindig lejátszódik:</b> ha az első játékos beér a célba, a másik még kap egy lépést, hogy utolérje.</li>
+<li>Ha mindketten beérnek, az nyer, akinek <b>több idő maradt</b> a sikeres körből. Idő nélküli játékban, vagy ha az idő is egyenlő, <b>döntő kör</b> jön: új szó, és az nyer, aki megoldja, miközben a másik nem. Ha mindketten vagy egyik sem, újra.</li>
+</ul></li>
 <li>Házi szabályok szabadon, a barátságok kárára.</li></ul></details></section>
 
 <section class="panel" id="szogyar"><details id="wordsPanel"><summary>🧠 Szógyár: itt születik a verbális katasztrófa</summary>

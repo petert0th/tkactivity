@@ -12,7 +12,7 @@
   const store = window.WordStore, TYPES = store.types;
 
   /* ---------- állapot ---------- */
-  const fresh = () => ({ phase: 'setup', teams: [], duration: 60, steps: 40, pos: [], turn: 0, round: 1, roll: null, current: null, shown: false, seen: false, used: {}, remaining: 60, winner: null, msg: '' });
+  const fresh = () => ({ phase: 'setup', teams: [], duration: 60, steps: 40, duel: false, fin: [null, null], decider: false, pos: [], turn: 0, round: 1, roll: null, current: null, shown: false, seen: false, used: {}, remaining: 60, winner: null, msg: '' });
 
   function sanitize(r) {
     const d = fresh(); if (!r || typeof r !== 'object') return d;
@@ -21,6 +21,8 @@
     d.steps = [30, 40, 50].includes(r.steps) ? r.steps : 40;
     d.pos = d.teams.map((_, i) => Number.isInteger(r.pos && r.pos[i]) ? Math.min(d.steps - 1, Math.max(0, r.pos[i])) : 0);
     d.remaining = d.duration;
+    d.duel = !!r.duel && d.teams.length === 2;
+    if (d.duel) { d.decider = !!r.decider; if (Array.isArray(r.fin)) d.fin = [0, 1].map(i => Number.isInteger(r.fin[i]) && r.fin[i] >= 0 ? r.fin[i] : null); }
     if ((r.phase === 'play' || r.phase === 'over') && d.teams.length >= 2) {
       d.phase = r.phase;
       d.turn = Number.isInteger(r.turn) && r.turn >= 0 && r.turn < d.teams.length ? r.turn : 0;
@@ -41,7 +43,7 @@
   function load() { try { return sanitize(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return fresh(); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* privát mód: a játék memóriában megy tovább */ } }
 
-  let S = load(), tick = null, busy = false, rolling = false, animToken = 0, layout = null;
+  let S = load(), tick = null, busy = false, rolling = false, choosing = false, animToken = 0, layout = null;
 
   /* ---------- játékszabályok ---------- */
   function pickWord() {
@@ -54,8 +56,12 @@
     return { type, word };
   }
   /* Új kör = a következő csapat. Itt, és csak itt (meg új játék esetén) szabadul fel a kocka. */
-  function advance() { S.turn = (S.turn + 1) % S.teams.length; S.round++; S.roll = null; S.current = null; S.shown = false; S.seen = false; S.remaining = S.duration; }
-  function resetRun() { S.pos = S.teams.map(() => 0); S.turn = 0; S.round = 1; S.roll = null; S.current = null; S.shown = false; S.seen = false; S.used = {}; S.winner = null; S.remaining = S.duration; S.msg = ''; }
+  function advance() {
+    S.turn = (S.turn + 1) % S.teams.length; S.round++; S.shown = false; S.seen = false; S.remaining = S.duration;
+    if (S.duel && S.turn !== 0) S.current = pickWord();          // párbaj: a körön belül a dobás közös, a szó új
+    else { S.roll = null; S.current = null; }
+  }
+  function resetRun() { S.pos = S.teams.map(() => 0); S.turn = 0; S.round = 1; S.roll = null; S.current = null; S.shown = false; S.seen = false; S.used = {}; S.winner = null; S.remaining = S.duration; S.msg = ''; S.fin = [null, null]; S.decider = false; }
 
   function rollDice() {
     if (busy || rolling || S.phase !== 'play' || S.roll !== null) return;   // körönként egyszer; a zárolás szinkron, dupla kattintás nem jut át
@@ -66,29 +72,58 @@
     if (reduce || !$('cube').animate) { renderTurn(); return; }
     rolling = true; renderTurn(); tumble(S.roll, () => { rolling = false; renderTurn(); });
   }
+  /* Párbaj: a kör végén (a második játékos után) dől el, ki nyert. Az első játékos célba érése nem vet véget a játéknak. */
+  function duelEnd(t, msg) {
+    const [a, b] = S.fin;
+    if (t === 0) {
+      advance(); S.msg = a === null ? msg : (S.decider ? '✅ ' : '🏁 ') + S.teams[0] + (S.decider ? ' megoldotta a döntő kört.' : ' beért a célba!') + ' ' + S.teams[1] + ' még egy kört kap.';
+      return;
+    }
+    if (a === null && b === null) { advance(); S.msg = msg; return; }
+    if (a !== null && b !== null && a === b) {                  // holtverseny: döntő kör, a kövek a célban maradnak
+      S.fin = [null, null]; S.decider = true; S.pos = S.teams.map(() => S.steps - 1); advance();
+      S.msg = '⚖️ Holtverseny! Döntő kör: az nyer, aki megoldja, miközben a másik nem.'; return;
+    }
+    const w = b === null ? 0 : a === null ? 1 : (a > b ? 0 : 1), both = a !== null && b !== null;
+    S.phase = 'over'; S.winner = w;
+    S.msg = '🏆 ' + S.teams[w] + ' nyert!' + (both ? ' Mindketten beértek, de neki több ideje maradt.' : '');
+  }
+  /* 3+ csapatnál (nem párbaj) a siker után megkérdezzük, melyik csapat találta ki. */
   function success() {
     if (busy || S.phase !== 'play' || !S.seen) return;
-    stopTimer();
+    if (S.teams.length >= 3 && !S.duel) { stopTimer(); choosing = true; renderTurn(); return; }
+    settle(null);
+  }
+  function settle(g) {
+    if (busy || S.phase !== 'play' || !S.seen) return;
+    choosing = false; stopTimer();
     const t = S.turn, from = S.pos[t], to = Math.min(S.steps - 1, from + S.roll), before = S.pos.slice();
+    const gt = g !== null && g !== t && g >= 0 && g < S.teams.length ? g : null, gfrom = gt === null ? 0 : S.pos[gt], gto = gt === null ? 0 : Math.min(S.steps - 1, gfrom + Math.ceil(S.roll / 2));
     S.pos[t] = to;                                                // a valódi pozíció itt változik, a kő ebből rajzolódik
-    if (to === S.steps - 1) { S.phase = 'over'; S.winner = t; S.msg = '🏆 ' + S.teams[t] + ' nyert! Gratulálunk a kérdéses méltósághoz.'; }
-    else { const w = S.teams[t], n = to - from; advance(); S.msg = '🏆 ' + w + ' ' + n + ' mezőt lépett előre.'; }
-    save(); moveStone(t, before, from, to);
+    if (gt !== null) S.pos[gt] = gto;                             // a kitaláló csapat a dobás felét lépi, felfelé kerekítve
+    const w = S.teams[t], n = to - from, extra = gt === null ? '.' : ', ' + S.teams[gt] + ' pedig ' + (gto - gfrom) + ' mezőt, mert ő találta ki.';
+    if (S.duel) { if (to === S.steps - 1) S.fin[t] = S.duration ? S.remaining : 0; duelEnd(t, '🏆 ' + w + (n ? ' ' + n + ' mezőt lépett előre.' : ' megoldotta.')); }
+    else if (to === S.steps - 1) { S.phase = 'over'; S.winner = t; S.msg = '🏆 ' + w + ' nyert! Gratulálunk a kérdéses méltósághoz.'; }
+    else if (gt !== null && gto === S.steps - 1) { S.phase = 'over'; S.winner = gt; S.msg = '🏆 ' + S.teams[gt] + ' nyert: a kitalálással ért célba! Gratulálunk a kérdéses méltósághoz.'; }
+    else { advance(); S.msg = '🏆 ' + w + ' ' + n + ' mezőt lépett előre' + extra; }
+    save();
+    if (gt !== null && gto !== gfrom) { const mid = S.pos.slice(); mid[gt] = gfrom; moveStone(t, before, from, to, () => moveStone(gt, mid, gfrom, gto)); }
+    else moveStone(t, before, from, to);
   }
   function pass() {
     if (busy || S.phase !== 'play') return;
     stopTimer();
-    const w = S.teams[S.turn]; advance(); S.msg = '⏭ ' + w + ' passzolt.';
+    choosing = false; const w = S.teams[S.turn]; if (S.duel) duelEnd(S.turn, '⏭ ' + w + ' passzolt.'); else { advance(); S.msg = '⏭ ' + w + ' passzolt.'; }
     save(); renderTurn(); renderStones();
   }
   function startGame() {
     if (S.teams.length < 2) { alert('Adj hozzá legalább két csapatot!'); return; }
-    S.duration = +$('duration').value; S.steps = +$('length').value;
+    S.duration = +$('duration').value; S.steps = +$('length').value; S.duel = S.teams.length === 2 && $('duel').checked;
     resetRun(); S.phase = 'play'; save(); renderAll();
   }
   function startNewGame() {
     if (!window.confirm('Biztosan új játékot indítasz? A mostani játék állapota elveszik.')) return;
-    stopTimer(); animToken++; busy = false;
+    stopTimer(); animToken++; busy = false; choosing = false;
     resetRun(); S.phase = 'setup'; S.msg = ''; save(); renderAll();
   }
   function deleteTeam(i) {
@@ -126,6 +161,7 @@
   function renderSetup() {
     $('teamList').innerHTML = S.teams.map((t, i) => `<div class="team"><span class="dot" style="--c:${COLORS[i]}"></span>${esc(t)}<button class="pink" data-del="${i}" title="Csapat törlése" aria-label="${esc(t)} törlése">✕</button></div>`).join('');
     $('duration').value = S.duration; $('length').value = S.steps;
+    $('duelRow').classList.toggle('hidden', S.teams.length !== 2); $('duel').checked = S.duel && S.teams.length === 2;
   }
   /* Sorrendben táruljon fel: dobás → felfedés → időzítő + "Kitaláltuk". Ami még nem elérhető, el van rejtve. Körönként újraindul. */
   /* 3D kocka: 6 lap, a dobott lap forgatódik felülre; a nézet felülről döntött */
@@ -162,6 +198,9 @@
     $('timer').textContent = fmt(); hide('timerBox', !seen || !S.duration);
     $('startTimer').textContent = tick ? '⏸ Szünet' : (S.duration && S.remaining < S.duration && S.remaining > 0 ? '⏱ Folytatás' : '⏱ Időzítő');
     hide('startTimer', !seen || !S.duration); $('startTimer').disabled = busy;
+    const choose = choosing && seen && !over;
+    hide('actions', choose); hide('guessBox', !choose);
+    if (choose) $('guessBtns').innerHTML = S.teams.map((n, i) => `<button class="${i === S.turn ? 'green' : 'blue'}" data-g="${i}"><span class="dot" style="--c:${COLORS[i]}"></span>${esc(n)}${i === S.turn ? ' (a saját csapat)' : ''}</button>`).join('');
     hide('success', !seen); $('success').disabled = busy;
     hide('pass', over); $('pass').disabled = busy;
     $('feedback').textContent = S.msg || ''; hide('feedback', !S.msg);
@@ -320,9 +359,9 @@
   const stoneEl = t => $('board').querySelector(`#stones [data-team="${t}"]`);
 
   /* Léptetés animációval: a logikai pozíció már átíródott (S.pos), az animáció csak megjelenítés; a végén mindig az állapotból újrarajzolunk. */
-  function moveStone(t, before, from, to) {
+  function moveStone(t, before, from, to, then) {
     busy = true; const token = ++animToken; renderTurn();
-    const finish = () => { if (token !== animToken) return; busy = false; renderTurn(); renderStones(); };
+    const finish = () => { if (token !== animToken) return; busy = false; if (then) { then(); return; } renderTurn(); renderStones(); };
     if (!layout || reduceMotion() || from === to || $('play').classList.contains('hidden')) { finish(); return; }
     renderStones(before, t);
     const n = to - from, u = layout.u, seg = Math.min(230, 1500 / n), total = seg * n;
@@ -352,6 +391,8 @@
   $('reveal').onclick = () => { if (S.roll === null) return; S.shown = !S.shown; if (S.shown) S.seen = true; save(); renderTurn(); };
   $('startTimer').onclick = toggleTimer;
   $('success').onclick = success;
+  $('guessBtns').onclick = e => { const b = e.target.closest('[data-g]'); if (b) settle(+b.dataset.g); };
+  $('guessCancel').onclick = () => { choosing = false; renderTurn(); };
   $('pass').onclick = pass;
   $('newGame').onclick = startNewGame;
   window.addEventListener('pagehide', stopTimer);   // minden változás már mentve van; itt nem írunk felül semmit
