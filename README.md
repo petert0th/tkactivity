@@ -1,10 +1,9 @@
 # Magyar Activity Party
 
-GitHub Pages-ready static app.
+Playful pastel comic-style static app, ready for GitHub Pages.
 
-1. Create a GitHub repository.
-2. Upload `index.html` to its root.
-3. Repository Settings → Pages → deploy from branch `main`, folder `/ (root)`.
-4. Open the published Pages URL.
+1. Upload `index.html` to the root of a GitHub repository.
+2. Settings → Pages → deploy from `main` branch, `/ (root)`.
+3. Save and open your Pages URL.
 
-No build step, backend, or external dependencies required.
+No build step, backend, or external dependencies.
