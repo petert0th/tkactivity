@@ -1,8 +1,9 @@
 :root{--ink:#17271e;--moss:#183c2b;--pine:#102c22;--fern:#39734a;--leaf:#76a85b;--lime:#c5d68a;--cream:#f3e8c9;--bark:#765137;--gold:#e7b85b;--glow:#f4d98c;--berry:#9b4f55}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:#0b211a}
-body{margin:0;min-height:100vh;color:var(--cream);font:700 16px/1.5 "Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#315b3b 0,#1b3c2b 42%,#0b211a 100%);background-attachment:fixed;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(ellipse at 12% 18%,#a7c77b 0 1px,transparent 2px),radial-gradient(ellipse at 82% 34%,#d7c58d 0 1px,transparent 2px),radial-gradient(ellipse at 30% 78%,#a7c77b 0 1px,transparent 2px);background-size:83px 97px,117px 133px,151px 109px;z-index:-1}
+body{margin:0;min-height:100vh;color:var(--cream);font:700 16px/1.5 "Trebuchet MS",system-ui,sans-serif;
+  /* a pöttyök a zöld háttér rétegei (nem külön, z-index-szel lebegő elem), így a panelek alatt, a zöldön ülnek */
+  background:radial-gradient(ellipse at 12% 18%,#a7c77b38 0 1px,transparent 2px) 0 0/83px 97px,radial-gradient(ellipse at 82% 34%,#d7c58d38 0 1px,transparent 2px) 0 0/117px 133px,radial-gradient(ellipse at 30% 78%,#a7c77b38 0 1px,transparent 2px) 0 0/151px 109px,radial-gradient(ellipse at 50% 0%,#315b3b 0,#1b3c2b 42%,#0b211a 100%);background-attachment:fixed;overflow-x:hidden}
 
 /* navigáció */
 .topnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 12px 0}
