@@ -1,112 +1,185 @@
 <!doctype html>
+
 <html lang="hu">
+
 <head>
+
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
 <meta name="theme-color" content="#ff3d00">
+
 <title>ACTIVITY!!!</title>
+
 <style>
-:root{--ink:#17152d;--red:#ff3d00;--yellow:#ffe600;--blue:#00aaff;--green:#00d084;--pink:#ff2e93;--purple:#8b35ff;--orange:#ff8a00}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);font:700 16px/1.45 "Trebuchet MS",system-ui,sans-serif;background:repeating-linear-gradient(135deg,#fff 0 18px,#fff8e5 18px 36px);min-height:100vh}
-header{text-align:center;padding:24px 12px 10px}h1{font-size:clamp(3rem,10vw,6rem);line-height:.9;margin:0;font-weight:1000;letter-spacing:-.08em;color:var(--red);-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 var(--yellow),9px 9px 0 var(--blue);transform:rotate(-2deg)}header p{display:inline-block;background:var(--pink);border:3px solid var(--ink);box-shadow:5px 5px var(--ink);padding:8px 14px;transform:rotate(1deg);margin:18px 0 8px;font-weight:1000}
-main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:20px}.panel{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:20px;box-shadow:8px 8px 0 var(--ink);position:relative}.panel:nth-child(odd){background:#fff0a8}.panel:nth-child(even){background:#b8f5ff}.panel h2{font-size:1.6rem;margin:0 0 12px;letter-spacing:-.04em}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}label{display:block;font-size:.82rem;margin-bottom:5px}input,select,button{width:100%;font:inherit;font-weight:900;padding:12px;border:3px solid var(--ink);border-radius:14px;background:white;color:var(--ink)}button{cursor:pointer;background:var(--yellow);box-shadow:3px 4px 0 var(--ink);transition:transform .1s}button:active{transform:translate(3px,4px);box-shadow:none}button.blue{background:var(--blue)}button.green{background:var(--green)}button.pink{background:var(--pink)}button.purple{background:#bd91ff}.teams{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.team{background:var(--yellow);border:3px solid var(--ink);border-radius:13px;padding:8px 12px;box-shadow:3px 3px var(--ink)}.small{font-size:.84rem;opacity:.8}.badge{display:inline-block;background:var(--pink);border:3px solid var(--ink);padding:6px 12px;border-radius:30px;box-shadow:3px 3px var(--ink);transform:rotate(-2deg)}
-.board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0}.tile{min-height:75px;border:3px solid var(--ink);border-radius:14px;background:var(--green);box-shadow:3px 4px var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;position:relative;font-size:.8rem;transform:rotate(var(--tilt,0deg))}.tile:nth-child(4n){background:var(--pink);--tilt:1deg}.tile:nth-child(4n+1){background:var(--yellow);--tilt:-1deg}.tile:nth-child(4n+2){background:var(--blue)}.tile.finish{background:var(--red);color:white;font-size:1.1rem}.tile.active{outline:5px solid var(--purple);outline-offset:1px}.num{position:absolute;top:3px;left:6px;font-size:.65rem}.marker{font-size:1.4rem}
-.gamehead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.challenge{text-align:center;padding:20px 8px}.challenge h2{font-size:clamp(1.7rem,6vw,3rem)}.word{font-size:clamp(2rem,8vw,4.2rem);font-weight:1000;color:var(--red);text-shadow:3px 3px var(--yellow);overflow-wrap:anywhere}.hiddenword{filter:blur(14px);user-select:none}.timer{font-size:2.5rem;color:var(--purple)}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.wordrow{display:grid;grid-template-columns:1fr 100px 100px;gap:8px}.hidden{display:none!important}details summary{cursor:pointer;font-size:1.2rem}.status{margin-top:12px;background:white;border:3px dashed var(--ink);padding:10px;border-radius:12px}
-@media(max-width:600px){.board{grid-template-columns:repeat(4,1fr)}.tile{min-height:58px}.actions{grid-template-columns:1fr}.panel{padding:15px}.wordrow{grid-template-columns:1fr 75px 75px}}
+:root{--ink:#17271e;--moss:#183c2b;--pine:#102c22;--fern:#39734a;--leaf:#76a85b;--lime:#c5d68a;--cream:#f3e8c9;--bark:#765137;--gold:#e7b85b;--glow:#f4d98c;--berry:#9b4f55}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--cream);font:700 16px/1.5 "Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#315b3b 0,#1b3c2b 42%,#0b211a 100%);background-attachment:fixed;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(ellipse at 12% 18%,#a7c77b 0 1px,transparent 2px),radial-gradient(ellipse at 82% 34%,#d7c58d 0 1px,transparent 2px),radial-gradient(ellipse at 30% 78%,#a7c77b 0 1px,transparent 2px);background-size:83px 97px,117px 133px,151px 109px;z-index:-1}
+header{text-align:center;padding:32px 12px 20px;position:relative}h1{font-size:clamp(3.2rem,11vw,6.6rem);line-height:.83;margin:0;font-weight:1000;letter-spacing:-.09em;color:#e8c978;-webkit-text-stroke:2px #14271d;text-shadow:3px 4px 0 #744b32,7px 9px 0 #091a13;transform:rotate(-3deg);filter:drop-shadow(0 0 18px #d4b96a55)}header p{display:inline-block;background:#d9c58f;color:#253b2b;border:3px solid #14271d;box-shadow:5px 6px 0 #091a13;padding:8px 16px;transform:rotate(1.5deg);margin:22px 0 8px;font-weight:1000;border-radius:48% 42% 46% 38% / 48% 40% 55% 44%}
+main{max-width:1120px;margin:auto;padding:14px;display:grid;gap:22px}.panel{background:linear-gradient(145deg,#294b35f2,#1a3829f5);border:2px solid #829c68;border-radius:34px 25px 38px 23px;padding:22px;box-shadow:0 12px 30px #06170f88,inset 0 1px #ffffff20;position:relative;overflow:hidden}.panel:nth-child(even){background:linear-gradient(145deg,#344d34f5,#1c3829f5)}.panel h2{font-size:1.6rem;margin:0 0 12px;letter-spacing:-.04em;color:#f0d99c;text-shadow:0 2px #152b1d}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}label{display:block;font-size:.82rem;margin-bottom:5px;color:#d9d4b8}input,select,button{width:100%;font:inherit;font-weight:900;padding:12px;border:2px solid #17291e;border-radius:15px 20px 14px 22px;background:#f0e5c7;color:#203729}input,select{box-shadow:inset 0 2px 5px #182b1e33}button{cursor:pointer;background:#d6bd78;box-shadow:3px 5px 0 #0a1c13, inset 0 1px #fff9;transition:transform .12s,filter .12s;border-radius:44% 56% 48% 52% / 55% 42% 58% 45%;padding:13px 17px;color:#203426}button:hover{filter:brightness(1.12) saturate(1.1);transform:translateY(-2px) rotate(-1deg)}button:active{transform:translate(3px,4px) rotate(1deg);box-shadow:none}button.blue{background:#9fb98a}button.green{background:#c2d18a}button.pink{background:#c98575}button.purple{background:#b3a17a}.teams{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.team{background:#c5d18c;color:#203729;border:2px solid #17291e;border-radius:15px 22px 14px 19px;padding:8px 12px;box-shadow:2px 3px 0 #081b12}.small{font-size:.84rem;opacity:.86;color:#d5d8bc}.badge{display:inline-block;background:#d9c58f;color:#253b2b;border:2px solid #14271d;padding:6px 13px;border-radius:45% 55% 52% 48%;box-shadow:3px 4px 0 #091a13;transform:rotate(-2deg)}
+.board{position:relative;display:block;margin:20px auto;min-height:790px;width:100%;max-width:1000px;border-radius:46% 54% 40% 60% / 8% 10% 12% 9%;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#55734a 0,#35583b 48%,#1a3b2b 100%);border:3px solid #8a9c62;box-shadow:inset 0 0 55px #0a2117aa,0 8px 20px #071a12aa;background-image:radial-gradient(ellipse at 18% 20%,#b4c37a22 0 2px,transparent 3px),radial-gradient(ellipse at 70% 65%,#d8c68b22 0 2px,transparent 3px),linear-gradient(155deg,#456a45,#1c402e)}.trail-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.trail-shadow{fill:none;stroke:#12281c;stroke-width:35;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.trail-line{fill:none;stroke:#c0a66c;stroke-width:23;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 2px #0c2118)}.tile{position:absolute;width:82px;height:76px;border:2px solid #243b28;border-radius:47% 53% 43% 57% / 50% 39% 61% 50%;background:radial-gradient(circle at 34% 25%,#f0e2b6,#b6a36f 72%);box-shadow:3px 5px 0 #102719, inset 0 2px 3px #fff8;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px;transform:translate(-50%,-50%) rotate(var(--tilt,0deg));font-size:.72rem;color:#203426;z-index:2}.tile:nth-of-type(3n){border-radius:39% 61% 55% 45% / 57% 42% 58% 43%;background:radial-gradient(circle at 35% 20%,#d6e0a1,#829b61 76%)}.tile:nth-of-type(4n){border-radius:52% 48% 37% 63% / 42% 58% 43% 57%;background:radial-gradient(circle at 30% 20%,#ead1a0,#a77b54 80%)}.tile.finish{background:radial-gradient(circle at 35% 20%,#f8e6a9,#c58a43);font-size:.86rem;font-weight:1000}.tile.active{outline:4px solid #f5df92;outline-offset:3px;filter:drop-shadow(0 0 12px #f4d98c);z-index:4}.num{position:absolute;top:3px;left:8px;font-size:.58rem;opacity:.7}.marker{font-size:1.15rem;line-height:1.1}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.challenge{text-align:center;padding:20px 8px}.challenge h2{font-size:clamp(1.7rem,6vw,3rem)}.word{font-size:clamp(2rem,8vw,4.2rem);font-weight:1000;color:#f0d58b;text-shadow:2px 3px #203b29;overflow-wrap:anywhere}.hiddenword{filter:blur(14px);user-select:none}.timer{font-size:2.5rem;color:#e6c77e;text-shadow:0 2px #142c20}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.wordrow{display:grid;grid-template-columns:1fr 100px 100px;gap:8px}.hidden{display:none!important}details summary{cursor:pointer;font-size:1.2rem;color:#ead69c}.status{margin-top:12px;background:#e8dfc2;color:#253a2b;border:2px dashed #536b46;padding:10px;border-radius:18px 13px 20px 12px}
+#board:after{content:"✦";position:absolute;right:4%;top:3%;font-size:2rem;color:#e6d39a;opacity:.55;pointer-events:none}
+@media(max-width:700px){.board{min-height:700px}.tile{width:64px;height:62px;font-size:.62rem;padding:5px}.marker{font-size:.95rem}.actions{grid-template-columns:1fr}.panel{padding:16px}.wordrow{grid-template-columns:1fr 65px 65px}header{padding-top:25px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
+
 </head>
+
 <body>
-<header><h1>ACTI<br><span style="color:#00aaff">VITY!!!</span></h1><p>Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság.</p></header>
+
+<header><h1>ACTI<br><span style="color:#00aaff">VITY!!!</span></h1><p>Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság. 🌲</p></header>
+
 <main>
+
 <section class="panel" id="setup">
+
 <h2>🎲 Játékindítás, komolyság nélkül</h2>
-<div class="row"><div><label>Csapat neve</label><input id="teamName" placeholder="Pl. A Későn Érő Zsenik" maxlength="24"></div><div style="flex:.5"><label>&nbsp;</label><button class="blue" id="addTeam">➕ Csapat berakása</button></div></div>
+
+<div class="row"><div><label>Csapat neve</label><input id="teamName" placeholder="Pl. A Későn Érő Zsenik" maxlength="24"></div><div style="flex:.5"><label>\ </label><button class="blue" id="addTeam">➕ Csapat berakása</button></div></div>
+
 <div class="teams" id="teamList"></div>
+
 <div class="row"><div><label>Köridő</label><select id="duration"><option value="60">60 mp</option><option value="90">90 mp</option><option value="120">120 mp</option><option value="0">Idő nélkül, mint a szégyen</option></select></div><div><label>Táblaméret</label><select id="length"><option value="30">30 mező</option><option value="40" selected>40 mező</option><option value="50">50 mező</option></select></div><div><label>Üzemmód</label><select id="style"><option value="classic">Táblás Activity</option><option value="points">Pontgyűjtő káosz</option></select></div></div>
+
 <button class="green" id="start" style="margin-top:14px">🚀 Kezdődjék a társasági leépülés!</button>
+
 <button class="pink" id="toggleWords" style="margin-top:12px">🧠 Szógyár™ és szólisták</button>
-<p class="small">Legalább 2 csapat ajánlott. A szavak automatikusan elmentődnek ezen a böngészőn.</p>
+
+<p class="small">Legalább 2 csapat ajánlott. A szólista ezen az eszközön mentődik, a közös változat GitHubról tölthető.</p>
+
 </section>
+
 <section class="panel hidden" id="play">
+
 <div class="gamehead"><div><span class="badge" id="turnBadge">1. csapat</span><h2 id="turnTitle">Most ti jöttök!</h2></div><div><div class="small">Dobás</div><div class="word" id="dice">🎲</div><button class="blue" id="roll">Dobok!</button></div></div>
+
 <div class="board" id="board"></div>
+
 <div class="challenge"><div class="badge" id="category">Mutogatás</div><p class="small" id="hint">A feladatot csak a csapatod lássa!</p><h2 class="word hiddenword" id="word">???</h2><button class="purple" id="reveal" style="max-width:250px">👀 Szó felfedése</button><div class="timer" id="timer">01:00</div></div>
+
 <div class="actions"><button id="startTimer">⏱ Időzítő</button><button class="green" id="success">🏆 Kitaláltuk!</button><button class="pink" id="pass">⏭ Passz, kapitány!</button></div>
+
 <div class="status" id="feedback">Dobás, feladat, rajta! A sikeres körben a dobás értékével léptek.</div>
+
 <div class="row" style="margin-top:12px"><button class="blue" id="rulesBtn">📖 Szabályok</button><button class="purple" id="newGame">Új játék</button><button class="pink" id="reset">Visszaállítás</button></div>
+
 </section>
+
 <section class="panel hidden" id="wordManager">
+
 <h2>🧠 Szógyár™: itt születik a verbális katasztrófa</h2>
+
 <p class="small">Nézd, szerkeszd, töröld vagy adj hozzá szavakat. Autosave a böngészőben, plusz export/import mentőöv, hogy ne vesszen el a szóanyag.</p>
-<div class="row"><div><label>Kategória</label><select id="wordCategory"></select></div><div><label>Új szó / kifejezés</label><input id="newWord" placeholder="Pl. másnapos unikornis"></div><div style="flex:.6"><label>&nbsp;</label><button class="green" id="addWord">➕ Bedobom!</button></div></div>
+
+<div class="row"><div><label>Kategória</label><select id="wordCategory"></select></div><div><label>Új szó / kifejezés</label><input id="newWord" placeholder="Pl. másnapos unikornis"></div><div style="flex:.6"><label>\ </label><button class="green" id="addWord">➕ Bedobom!</button></div></div>
+
 <div class="row" style="margin-top:12px"><button class="blue" id="exportWords">⬇️ Szólista export JSON</button><div><label>JSON visszatöltése</label><input type="file" id="importWords" accept=".json,application/json"></div></div>
-<details style="margin:14px 0"><summary>☁️ Felhőszinkron, hogy a szólista kövesse a gazdáját</summary>
-<p class="small">Supabase emailes belépéssel. A Supabase URL és anon/public kulcs a projektedből jön; ez nem titkos admin kulcs. A saját szólistádhoz belépés szükséges.</p>
-<div class="row"><div><label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div><label>Supabase anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_..."></div></div>
-<div class="row" style="margin-top:8px"><div><label>Email</label><input id="sbEmail" type="email" placeholder="te@email.hu"></div><button class="blue" id="sbLogin">📩 Belépő link küldése</button><button class="green" id="sbSaveCloud">☁️ Felhőbe mentés</button><button class="purple" id="sbLoadCloud">⬇️ Felhőből betöltés</button></div>
-<div class="status" id="cloudStatus">Supabase beállítás után emailben kapsz belépő linket. A beállításokat ezen a böngészőn tároljuk.</div>
+
+<details style="margin:14px 0"><summary>🌐 Közös szólista GitHubról</summary>
+<p class="small">A játék a GitHub Pages mellé feltöltött <code>words.json</code> fájlt próbálja betölteni. A szólista szerkesztése helyben mentődik. Ha közösíteni akarod a változtatásokat, exportáld a JSON-t, majd cseréld le vele a repóban lévő words.json fájlt. Nincs fiók, nincs belépés, nincs felhővarázslat.</p>
+<div class="row"><button class="blue" id="loadSharedWords">🌲 Közös szólista betöltése</button><button class="green" id="exportSharedWords">⬇️ Közös words.json export</button></div>
+<div class="status" id="sharedStatus">A közös lista automatikusan betöltődik, ha a words.json a HTML mellett van.</div>
 </details>
+
 <div class="status" id="saveStatus">💾 Módosítások automatikusan mentve ezen a böngészőn.</div>
+
 <div id="wordCount" class="badge" style="margin:14px 0">0 szó</div><div id="wordRows" style="display:grid;gap:8px"></div>
+
 <button class="purple" id="closeWords" style="margin-top:14px">🙈 Szógyár bezárása</button>
+
 </section>
+
 <section class="panel"><details id="rules"><summary>📖 Mini szabálykönyv</summary><ul>
+
 <li>Legalább két csapat, felváltva jöttök.</li><li>A soron lévő csapat dob, majd húz egy véletlen feladatot.</li>
+
 <li><b>Rajzolás:</b> rajzolj, beszéd és betűk nélkül. <b>Mutogatás:</b> beszéd és hangutánzás nélkül.</li>
+
 <li><b>Körülírás:</b> magyarázd el, de ne mondd ki a szót, szóelemeit vagy fordítását.</li><li><b>Rímelés:</b> rímelő szavakkal/versikével segíts, a cél szó kimondása nélkül.</li>
+
 <li>A többiek döntik el, elfogadható-e a megoldás. A játék nem bíró, hanem káoszmenedzser.</li><li>Siker esetén a csapat a dobás értékével lép. Célmező elérésével nyer. Pontgyűjtő módban minden siker 1 pont.</li><li>Házi szabályok szabadon, a barátságok kárára.</li></ul></details></section>
+
 </main>
-<script>
-const defaults={
-'🎨 Rajzolás':['napraforgó','űrhajó','papucs','szivárvány','fogorvos','hóember','villamos','születésnap','szemüveg','kaktusz','tűzijáték','horgászbot','porszívó','csillagvizsgáló','palacsinta','pelep','rák','kábítószer','felhőkarcoló','szúnyog','korcsolya','térkép','kémény'],
-'🎭 Mutogatás':['kenguru','fogmosás','elalvás a buszon','tüsszentés','szörfözés','szakács','robot','sárkány','lottónyeremény','hajléktalan pingvin','szelfizés','súlyemelés','késés','búvárkodás','tánctanár','zombi','hóesés','szúnyogcsípés','színész','kutyasétáltatás','pelep','rák','kábítószer'],
-'🗣️ Körülírás':['Balaton','gulyásleves','Rubik-kocka','Lánchíd','paprika','forint','túró rudi','hétfő','személyi igazolvány','MÁV','tűzoltó','könyvtár','villám','kávéfőző','fakanál','szilveszter','szomszéd','szerencse','szabadság','kifli','pelep','rák','kábítószer'],
-'🎵 Rímelés':['macska','ablak','vonat','barack','király','cipő','csiga','pohár','tenger','hajó','asztal','róka','szerelem','körte','csillag','hinta','kacsa','álom','ház','labda','pelep','rák','kábítószer']
-};
-const $=id=>document.getElementById(id),types=Object.keys(defaults);
-let pool=structuredClone(defaults),teams=[],pos=[],scores=[],turn=0,steps=40,style='classic',duration=60,remaining=60,tick=null,current=null,shown=false,rolled=0;
-try{const saved=JSON.parse(localStorage.getItem('activity_custom_pool')||'null');if(saved)for(const t of types)if(Array.isArray(saved[t]))pool[t]=saved[t]}catch(e){}
-function savePool(){try{localStorage.setItem('activity_custom_pool',JSON.stringify(pool));$('saveStatus').textContent='💾 Elmentve ezen a böngészőn. '+new Date().toLocaleTimeString('hu-HU')}catch(e){$('saveStatus').textContent='⚠️ A böngésző nem engedte a mentést. Exportáld JSON-ba!'}}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function initWords(){$('wordCategory').innerHTML=types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');renderWords()}
-function renderWords(){let type=$('wordCategory').value||types[0],words=pool[type]||[];$('wordCount').textContent=words.length+' szó / kifejezés';$('wordRows').innerHTML=words.map((w,i)=>`<div class="wordrow"><input value="${esc(w)}" data-word-index="${i}" aria-label="Szó ${i+1}"><button class="blue" data-save-word="${i}">💾</button><button class="pink" data-delete-word="${i}">🗑️</button></div>`).join('');$('wordRows').querySelectorAll('[data-save-word]').forEach(b=>b.onclick=()=>{let i=+b.dataset.saveWord,v=$('wordRows').querySelector(`[data-word-index="${i}"]`).value.trim();if(v){pool[type][i]=v;savePool();renderWords()}});$('wordRows').querySelectorAll('[data-delete-word]').forEach(b=>b.onclick=()=>{pool[type].splice(+b.dataset.deleteWord,1);savePool();renderWords()})}
-$('wordCategory').onchange=renderWords;$('addWord').onclick=()=>{let v=$('newWord').value.trim(),t=$('wordCategory').value;if(!v)return;if(pool[t].some(w=>w.toLocaleLowerCase('hu')===v.toLocaleLowerCase('hu'))){alert('Ez már benne van!');return}pool[t].push(v);$('newWord').value='';savePool();renderWords()};$('newWord').onkeydown=e=>{if(e.key==='Enter')$('addWord').click()};
-$('exportWords').onclick=()=>{let blob=new Blob([JSON.stringify(pool,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='activity-szolista.json';a.click();URL.revokeObjectURL(url)};
-$('importWords').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data||typeof data!=='object'||!types.every(t=>Array.isArray(data[t])))throw Error('Nem megfelelő szólista JSON');for(let t of types)data[t]=data[t].map(x=>String(x).trim()).filter(Boolean);pool=data;savePool();renderWords();alert('Szólista betöltve!')}catch(err){alert('Nem sikerült betölteni: '+err.message)}e.target.value=''};
-$('toggleWords').onclick=()=>{$('wordManager').classList.toggle('hidden');if(!$('wordManager').classList.contains('hidden')){$('wordManager').scrollIntoView({behavior:'smooth'});renderWords()}};$('closeWords').onclick=()=> $('wordManager').classList.add('hidden');initWords();
-function renderTeams(){$('teamList').innerHTML=teams.map((t,i)=>`<div class="team">${['🟢','🟣','🔴','🔵','🟡','🟠','⚪','🟤'][i]} ${esc(t)} <span class="small">${scores[i]||0} pont</span></div>`).join('')}
-$('addTeam').onclick=()=>{let n=$('teamName').value.trim()||'Csapat '+(teams.length+1);if(teams.length<8){teams.push(n);scores.push(0);pos.push(0);$('teamName').value='';renderTeams()}};$('teamName').onkeydown=e=>{if(e.key==='Enter')$('addTeam').click()};
-function draw(){let type=types[Math.floor(Math.random()*types.length)],words=pool[type];if(!words.length){$('category').textContent=type;$('word').textContent='Üres szólista!';current={type,word:'Üres szólista'};return}let word=words[Math.floor(Math.random()*words.length)];current={type,word};shown=false;$('category').textContent=type;$('word').textContent=word;$('word').classList.add('hiddenword');$('reveal').textContent='👀 Szó felfedése';remaining=duration;updateTimer()}
-function board(){let b=$('board');b.innerHTML='';for(let i=0;i<steps;i++){let t=document.createElement('div');t.className='tile'+(i===steps-1?' finish':'');let marks=teams.map((_,j)=>pos[j]===i?['🟢','🟣','🔴','🔵','🟡','🟠','⚪','🟤'][j]:'').join('');t.innerHTML=`<span class="num">${i+1}</span>${i===steps-1?'🏁 CÉL':''}<span class="marker">${marks}</span>`;b.append(t)}}
-function next(){turn=(turn+1)%teams.length;$('turnBadge').textContent=(turn+1)+'. csapat';$('turnTitle').textContent=teams[turn]+' jön!';$('feedback').textContent='Dobás, feladat, rajta!';draw();board()}
-$('start').onclick=()=>{if(teams.length<2){alert('Adj hozzá legalább két csapatot!');return}duration=+$('duration').value;steps=+$('length').value;style=$('style').value;$('setup').classList.add('hidden');$('play').classList.remove('hidden');turn=0;next()};
-$('roll').onclick=()=>{rolled=1+Math.floor(Math.random()*6);$('dice').textContent='🎲 '+rolled;draw();$('feedback').textContent='A dobás '+rolled+'. Rejtsd el a szót, indulhat az idő!'};
-$('reveal').onclick=()=>{shown=!shown;$('word').classList.toggle('hiddenword',!shown);$('reveal').textContent=shown?'🙈 Szó elrejtése':'👀 Szó felfedése'};
-function updateTimer(){$('timer').textContent=duration?`${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`:'∞'}
-$('startTimer').onclick=()=>{if(!duration)return;if(tick){clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Folytatás';return}$('startTimer').textContent='⏸ Szünet';tick=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Időzítő';$('feedback').textContent='Lejárt az idő! A csapat dönt.'}},1000)};
-function stop(){if(tick)clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Időzítő'}
-$('success').onclick=()=>{stop();if(style==='points')scores[turn]++;else{pos[turn]=Math.min(steps-1,pos[turn]+rolled);if(pos[turn]===steps-1){board();$('feedback').textContent='🏆 '+teams[turn]+' nyert!';renderTeams();return}}renderTeams();next()};
-$('pass').onclick=()=>{stop();$('feedback').textContent='Ez most nem sikerült. Következő csapat!';next()};$('newGame').onclick=()=>{stop();$('play').classList.add('hidden');$('setup').classList.remove('hidden')};$('reset').onclick=()=>{stop();pos=teams.map(()=>0);scores=teams.map(()=>0);turn=0;next();renderTeams()};$('rulesBtn').onclick=()=>{$('rules').open=true;$('rules').scrollIntoView({behavior:'smooth'})};
-</script>
 
 <script>
-/* Optional Supabase cloud wordlist sync. Uses public anon key + user-scoped RLS, never service_role. */
-const sbStoreKey='activity_supabase_config',sbSessionKey='activity_supabase_session';
-const sbUrlInput=document.getElementById('sbUrl'),sbKeyInput=document.getElementById('sbKey'),sbEmailInput=document.getElementById('sbEmail');
-function cloudStatus(t){document.getElementById('cloudStatus').textContent=t}
-function sbConfig(){return {url:(sbUrlInput.value||'').trim().replace(/\/+$/,''),key:(sbKeyInput.value||'').trim()}}
-function saveSbConfig(){try{localStorage.setItem(sbStoreKey,JSON.stringify(sbConfig()))}catch(e){}}
-function sbSession(){try{return JSON.parse(localStorage.getItem(sbSessionKey)||'null')}catch(e){return null}}
-function saveSbSession(s){try{localStorage.setItem(sbSessionKey,JSON.stringify(s))}catch(e){}}
-function sbValid(){let c=sbConfig();if(!c.url||!c.key){cloudStatus('Add meg a Supabase projekt URL-t és anon/publishable kulcsot.');return false}saveSbConfig();return true}
-async function sbRequest(path,opts={}){let c=sbConfig(),s=sbSession();let headers={'apikey':c.key,'Authorization':'Bearer '+(s?.access_token||c.key),'Content-Type':'application/json',...(opts.headers||{})};let r=await fetch(c.url+path,{...opts,headers});let text=await r.text();let data=text?JSON.parse(text):null;if(!r.ok)throw Error(data?.msg||data?.message||data?.error_description||text||r.status);return data}
-function sbHandleMagicLink(){let hash=new URLSearchParams(location.hash.slice(1));let token=hash.get('access_token'),refresh=hash.get('refresh_token');if(token){saveSbSession({access_token:token,refresh_token:refresh,expires_at:Date.now()+Number(hash.get('expires_in')||3600)*1000});history.replaceState(null,'',location.pathname+location.search);cloudStatus('Emailes belépés sikerült. Most használhatod a felhőszinkront.');}}
-async function sbRefresh(){let s=sbSession();if(!s?.refresh_token)return s;if(s.expires_at>Date.now()+60000)return s;let c=sbConfig();let r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});let d=await r.json();if(!r.ok)throw Error(d.error_description||d.msg||'Token frissítés sikertelen');let n={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+d.expires_in*1000};saveSbSession(n);return n}
-document.getElementById('sbLogin').onclick=async()=>{try{if(!sbValid())return;let email=sbEmailInput.value.trim();if(!email){cloudStatus('Írd be az email címed.');return}let c=sbConfig();let r=await fetch(c.url+'/auth/v1/otp',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true,email_redirect_to:location.href.split('#')[0]})});let d=await r.json();if(!r.ok)throw Error(d.msg||d.error_description||JSON.stringify(d));cloudStatus('Belépő link elküldve. Nyisd meg az emailt ezen az eszközön, majd térj vissza ide.')}catch(e){cloudStatus('Belépési hiba: '+e.message)}};
-document.getElementById('sbSaveCloud').onclick=async()=>{try{if(!sbValid())return;let s=await sbRefresh();if(!s?.access_token){cloudStatus('Előbb jelentkezz be az emailes linkkel.');return}await sbRequest('/rest/v1/activity_wordlists?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:(await sbRequest('/auth/v1/user')).id,words:pool,updated_at:new Date().toISOString()})});cloudStatus('☁️ Felhőbe mentve. Másik eszközön belépés után betöltheted.')}catch(e){cloudStatus('Felhőmentési hiba: '+e.message)}};
-document.getElementById('sbLoadCloud').onclick=async()=>{try{if(!sbValid())return;let s=await sbRefresh();if(!s?.access_token){cloudStatus('Előbb jelentkezz be az emailes linkkel.');return}let user=await sbRequest('/auth/v1/user');let rows=await sbRequest('/rest/v1/activity_wordlists?user_id=eq.'+encodeURIComponent(user.id)+'&select=words');if(!rows.length){cloudStatus('Még nincs felhős szólistád. Mentés gombbal töltsd fel ezt.');return}for(let t of types)if(Array.isArray(rows[0].words[t]))pool[t]=rows[0].words[t].map(String);savePool();renderWords();cloudStatus('☁️ Felhős szólista betöltve és helyben is mentve.')}catch(e){cloudStatus('Felhőbetöltési hiba: '+e.message)}};
-try{let c=JSON.parse(localStorage.getItem(sbStoreKey)||'null');if(c){sbUrlInput.value=c.url||'';sbKeyInput.value=c.key||''}}catch(e){}
-sbHandleMagicLink();
+
+const defaults={
+
+'🎨 Rajzolás':['napraforgó','űrhajó','papucs','szivárvány','fogorvos','hóember','villamos','születésnap','szemüveg','kaktusz','tűzijáték','horgászbot','porszívó','csillagvizsgáló','palacsinta','pelep','rák','kábítószer','felhőkarcoló','szúnyog','korcsolya','térkép','kémény'],
+
+'🎭 Mutogatás':['kenguru','fogmosás','elalvás a buszon','tüsszentés','szörfözés','szakács','robot','sárkány','lottónyeremény','hajléktalan pingvin','szelfizés','súlyemelés','késés','búvárkodás','tánctanár','zombi','hóesés','szúnyogcsípés','színész','kutyasétáltatás','pelep','rák','kábítószer'],
+
+'🗣️ Körülírás':['Balaton','gulyásleves','Rubik-kocka','Lánchíd','paprika','forint','túró rudi','hétfő','személyi igazolvány','MÁV','tűzoltó','könyvtár','villám','kávéfőző','fakanál','szilveszter','szomszéd','szerencse','szabadság','kifli','pelep','rák','kábítószer'],
+
+'🎵 Rímelés':['macska','ablak','vonat','barack','király','cipő','csiga','pohár','tenger','hajó','asztal','róka','szerelem','körte','csillag','hinta','kacsa','álom','ház','labda','pelep','rák','kábítószer']
+
+};
+
+const $=id=>document.getElementById(id),types=Object.keys(defaults);
+
+let pool=structuredClone(defaults),teams=[],pos=[],scores=[],turn=0,steps=40,style='classic',duration=60,remaining=60,tick=null,current=null,shown=false,rolled=0;
+
+try{const saved=JSON.parse(localStorage.getItem('activity_custom_pool')||'null');if(saved)for(const t of types)if(Array.isArray(saved[t]))pool[t]=saved[t]}catch(e){}
+
+function savePool(){try{localStorage.setItem('activity_custom_pool',JSON.stringify(pool));$('saveStatus').textContent='💾 Elmentve ezen a böngészőn. '+new Date().toLocaleTimeString('hu-HU')}catch(e){$('saveStatus').textContent='⚠️ A böngésző nem engedte a mentést. Exportáld JSON-ba!'}}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'\&','<':'\<','>':'\>','"':'\"',"'":'\''}[c]))}
+
+function initWords(){$('wordCategory').innerHTML=types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');renderWords()}
+
+function renderWords(){let type=$('wordCategory').value||types[0],words=pool[type]||[];$('wordCount').textContent=words.length+' szó / kifejezés';$('wordRows').innerHTML=words.map((w,i)=>`<div class="wordrow"><input value="${esc(w)}" data-word-index="${i}" aria-label="Szó ${i+1}"><button class="blue" data-save-word="${i}">💾</button><button class="pink" data-delete-word="${i}">🗑️</button></div>`).join('');$('wordRows').querySelectorAll('[data-save-word]').forEach(b=>b.onclick=()=>{let i=+b.dataset.saveWord,v=$('wordRows').querySelector(`[data-word-index="${i}"]`).value.trim();if(v){pool[type][i]=v;savePool();renderWords()}});$('wordRows').querySelectorAll('[data-delete-word]').forEach(b=>b.onclick=()=>{pool[type].splice(+b.dataset.deleteWord,1);savePool();renderWords()})}
+
+$('wordCategory').onchange=renderWords;$('addWord').onclick=()=>{let v=$('newWord').value.trim(),t=$('wordCategory').value;if(!v)return;if(pool[t].some(w=>w.toLocaleLowerCase('hu')===v.toLocaleLowerCase('hu'))){alert('Ez már benne van!');return}pool[t].push(v);$('newWord').value='';savePool();renderWords()};$('newWord').onkeydown=e=>{if(e.key==='Enter')$('addWord').click()};
+
+$('exportWords').onclick=()=>{let blob=new Blob([JSON.stringify(pool,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='activity-szolista.json';a.click();URL.revokeObjectURL(url)};
+
+$('importWords').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data||typeof data!=='object'||!types.every(t=>Array.isArray(data[t])))throw Error('Nem megfelelő szólista JSON');for(let t of types)data[t]=data[t].map(x=>String(x).trim()).filter(Boolean);pool=data;savePool();renderWords();alert('Szólista betöltve!')}catch(err){alert('Nem sikerült betölteni: '+err.message)}e.target.value=''};
+
+$('toggleWords').onclick=()=>{$('wordManager').classList.toggle('hidden');if(!$('wordManager').classList.contains('hidden')){$('wordManager').scrollIntoView({behavior:'smooth'});renderWords()}};$('closeWords').onclick=()=> $('wordManager').classList.add('hidden');initWords();
+
+function renderTeams(){$('teamList').innerHTML=teams.map((t,i)=>`<div class="team">${['🟢','🟣','🔴','🔵','🟡','🟠','⚪','🟤'][i]} ${esc(t)} <span class="small">${scores[i]||0} pont</span></div>`).join('')}
+
+$('addTeam').onclick=()=>{let n=$('teamName').value.trim()||'Csapat '+(teams.length+1);if(teams.length<8){teams.push(n);scores.push(0);pos.push(0);$('teamName').value='';renderTeams()}};$('teamName').onkeydown=e=>{if(e.key==='Enter')$('addTeam').click()};
+
+function draw(){let type=types[Math.floor(Math.random()*types.length)],words=pool[type];if(!words.length){$('category').textContent=type;$('word').textContent='Üres szólista!';current={type,word:'Üres szólista'};return}let word=words[Math.floor(Math.random()*words.length)];current={type,word};shown=false;$('category').textContent=type;$('word').textContent=word;$('word').classList.add('hiddenword');$('reveal').textContent='👀 Szó felfedése';remaining=duration;updateTimer()}
+
+function board(){
+ let b=$('board');b.innerHTML='';let w=1000,h=Math.max(790,Math.ceil(steps/10)*155+90);b.style.height=h+'px';
+ const pts=[];for(let i=0;i<steps;i++){let row=Math.floor(i/10),col=i%10;if(row%2)col=9-col;let x=65+col*96,y=75+row*150+Math.sin(col/9*Math.PI)*22;pts.push([x,y])}
+ let d='M '+pts[0][0]+' '+pts[0][1];for(let i=1;i<pts.length;i++){let [x0,y0]=pts[i-1],[x1,y1]=pts[i],mx=(x0+x1)/2,my=(y0+y1)/2;d+=` Q ${mx+(y1-y0)*.22} ${my-(x1-x0)*.10} ${x1} ${y1}`}
+ let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','trail-svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('preserveAspectRatio','none');svg.innerHTML=`<path class="trail-shadow" d="${d}"/><path class="trail-line" d="${d}"/>`;b.append(svg);
+ for(let i=0;i<steps;i++){let t=document.createElement('div');t.className='tile'+(i===steps-1?' finish':'')+(teams.some((_,j)=>pos[j]===i)?' active':'');let marks=teams.map((_,j)=>pos[j]===i?['🟢','🟣','🔴','🔵','🟡','🟠','⚪','🟤'][j]:'').join('');t.style.left=(pts[i][0]/w*100)+'%';t.style.top=(pts[i][1]/h*100)+'%';t.style.setProperty('--tilt',((i%5)-2)+'deg');t.innerHTML=`<span class="num">${i+1}</span>${i===steps-1?'🏁 CÉL':''}<span class="marker">${marks}</span>`;b.append(t)}
+}
+
+function next(){turn=(turn+1)%teams.length;$('turnBadge').textContent=(turn+1)+'. csapat';$('turnTitle').textContent=teams[turn]+' jön!';$('feedback').textContent='Dobás, feladat, rajta!';draw();board()}
+
+$('start').onclick=()=>{if(teams.length<2){alert('Adj hozzá legalább két csapatot!');return}duration=+$('duration').value;steps=+$('length').value;style=$('style').value;$('setup').classList.add('hidden');$('play').classList.remove('hidden');turn=0;next()};
+
+$('roll').onclick=()=>{rolled=1+Math.floor(Math.random()*6);$('dice').textContent='🎲 '+rolled;draw();$('feedback').textContent='A dobás '+rolled+'. Rejtsd el a szót, indulhat az idő!'};
+
+$('reveal').onclick=()=>{shown=!shown;$('word').classList.toggle('hiddenword',!shown);$('reveal').textContent=shown?'🙈 Szó elrejtése':'👀 Szó felfedése'};
+
+function updateTimer(){$('timer').textContent=duration?`${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`:'∞'}
+
+$('startTimer').onclick=()=>{if(!duration)return;if(tick){clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Folytatás';return}$('startTimer').textContent='⏸ Szünet';tick=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Időzítő';$('feedback').textContent='Lejárt az idő! A csapat dönt.'}},1000)};
+
+function stop(){if(tick)clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Időzítő'}
+
+$('success').onclick=()=>{stop();if(style==='points')scores[turn]++;else{pos[turn]=Math.min(steps-1,pos[turn]+rolled);if(pos[turn]===steps-1){board();$('feedback').textContent='🏆 '+teams[turn]+' nyert!';renderTeams();return}}renderTeams();next()};
+
+$('pass').onclick=()=>{stop();$('feedback').textContent='Ez most nem sikerült. Következő csapat!';next()};$('newGame').onclick=()=>{stop();$('play').classList.add('hidden');$('setup').classList.remove('hidden')};$('reset').onclick=()=>{stop();pos=teams.map(()=>0);scores=teams.map(()=>0);turn=0;next();renderTeams()};$('rulesBtn').onclick=()=>{$('rules').open=true;$('rules').scrollIntoView({behavior:'smooth'})};
+
+
+const sharedWordFile=new URL('words.json',location.href).href;
+async function loadSharedWords(){try{let r=await fetch(sharedWordFile,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let data=await r.json();if(!data||!types.every(t=>Array.isArray(data[t])))throw Error('A words.json formátuma nem megfelelő.');for(let t of types)pool[t]=data[t].map(String).map(x=>x.trim()).filter(Boolean);savePool();renderWords();$('sharedStatus').textContent='🌲 Közös szólista betöltve GitHubról. '+new Date().toLocaleTimeString('hu-HU')}catch(e){$('sharedStatus').textContent='A közös words.json most nem érhető el ('+e.message+'). A helyi szólistád ettől még megmarad.'}}
+$('loadSharedWords').onclick=loadSharedWords;
+$('exportSharedWords').onclick=()=>{let blob=new Blob([JSON.stringify(pool,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='words.json';a.click();URL.revokeObjectURL(url);$('sharedStatus').textContent='words.json exportálva. Töltsd fel a GitHub repóba a HTML mellé.'};
+if(location.protocol.startsWith('http')&&!localStorage.getItem('activity_custom_pool'))loadSharedWords();
 </script>
+
+
+
+
 </body></html>
