@@ -5,9 +5,9 @@ body{margin:0;min-height:100vh;color:var(--cream);font:700 16px/1.5 "Trebuchet M
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(ellipse at 12% 18%,#a7c77b 0 1px,transparent 2px),radial-gradient(ellipse at 82% 34%,#d7c58d 0 1px,transparent 2px),radial-gradient(ellipse at 30% 78%,#a7c77b 0 1px,transparent 2px);background-size:83px 97px,117px 133px,151px 109px;z-index:-1}
 
 /* navigáció */
-.topnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 12px 0}
+.topnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 12px 0}
 .navlink{display:inline-block;text-decoration:none;color:#203426;background:#9fb98a;border:2px solid #17291e;border-radius:20px 24px 21px 25px / 24px 20px 25px 21px;padding:8px 18px;box-shadow:3px 4px 0 #0a1c13;font-weight:900}
-.navlink:hover{filter:brightness(1.1);transform:translateY(-2px) rotate(-1deg)}
+.navlink:hover{filter:brightness(1.1);transform:translateY(-4px) rotate(-3deg)}
 .navlink.current{background:#e7c97c}
 
 header{text-align:center;padding:26px 12px 18px;position:relative}
