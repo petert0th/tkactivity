@@ -41,6 +41,12 @@ main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:20px}.panel{back
 <p class="small">Nézd, szerkeszd, töröld vagy adj hozzá szavakat. Autosave a böngészőben, plusz export/import mentőöv, hogy ne vesszen el a szóanyag.</p>
 <div class="row"><div><label>Kategória</label><select id="wordCategory"></select></div><div><label>Új szó / kifejezés</label><input id="newWord" placeholder="Pl. másnapos unikornis"></div><div style="flex:.6"><label>&nbsp;</label><button class="green" id="addWord">➕ Bedobom!</button></div></div>
 <div class="row" style="margin-top:12px"><button class="blue" id="exportWords">⬇️ Szólista export JSON</button><div><label>JSON visszatöltése</label><input type="file" id="importWords" accept=".json,application/json"></div></div>
+<details style="margin:14px 0"><summary>☁️ Felhőszinkron, hogy a szólista kövesse a gazdáját</summary>
+<p class="small">Supabase emailes belépéssel. A Supabase URL és anon/public kulcs a projektedből jön; ez nem titkos admin kulcs. A saját szólistádhoz belépés szükséges.</p>
+<div class="row"><div><label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div><label>Supabase anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_..."></div></div>
+<div class="row" style="margin-top:8px"><div><label>Email</label><input id="sbEmail" type="email" placeholder="te@email.hu"></div><button class="blue" id="sbLogin">📩 Belépő link küldése</button><button class="green" id="sbSaveCloud">☁️ Felhőbe mentés</button><button class="purple" id="sbLoadCloud">⬇️ Felhőből betöltés</button></div>
+<div class="status" id="cloudStatus">Supabase beállítás után emailben kapsz belépő linket. A beállításokat ezen a böngészőn tároljuk.</div>
+</details>
 <div class="status" id="saveStatus">💾 Módosítások automatikusan mentve ezen a böngészőn.</div>
 <div id="wordCount" class="badge" style="margin:14px 0">0 szó</div><div id="wordRows" style="display:grid;gap:8px"></div>
 <button class="purple" id="closeWords" style="margin-top:14px">🙈 Szógyár bezárása</button>
@@ -82,5 +88,25 @@ $('startTimer').onclick=()=>{if(!duration)return;if(tick){clearInterval(tick);ti
 function stop(){if(tick)clearInterval(tick);tick=null;$('startTimer').textContent='⏱ Időzítő'}
 $('success').onclick=()=>{stop();if(style==='points')scores[turn]++;else{pos[turn]=Math.min(steps-1,pos[turn]+rolled);if(pos[turn]===steps-1){board();$('feedback').textContent='🏆 '+teams[turn]+' nyert!';renderTeams();return}}renderTeams();next()};
 $('pass').onclick=()=>{stop();$('feedback').textContent='Ez most nem sikerült. Következő csapat!';next()};$('newGame').onclick=()=>{stop();$('play').classList.add('hidden');$('setup').classList.remove('hidden')};$('reset').onclick=()=>{stop();pos=teams.map(()=>0);scores=teams.map(()=>0);turn=0;next();renderTeams()};$('rulesBtn').onclick=()=>{$('rules').open=true;$('rules').scrollIntoView({behavior:'smooth'})};
+</script>
+
+<script>
+/* Optional Supabase cloud wordlist sync. Uses public anon key + user-scoped RLS, never service_role. */
+const sbStoreKey='activity_supabase_config',sbSessionKey='activity_supabase_session';
+const sbUrlInput=document.getElementById('sbUrl'),sbKeyInput=document.getElementById('sbKey'),sbEmailInput=document.getElementById('sbEmail');
+function cloudStatus(t){document.getElementById('cloudStatus').textContent=t}
+function sbConfig(){return {url:(sbUrlInput.value||'').trim().replace(/\/+$/,''),key:(sbKeyInput.value||'').trim()}}
+function saveSbConfig(){try{localStorage.setItem(sbStoreKey,JSON.stringify(sbConfig()))}catch(e){}}
+function sbSession(){try{return JSON.parse(localStorage.getItem(sbSessionKey)||'null')}catch(e){return null}}
+function saveSbSession(s){try{localStorage.setItem(sbSessionKey,JSON.stringify(s))}catch(e){}}
+function sbValid(){let c=sbConfig();if(!c.url||!c.key){cloudStatus('Add meg a Supabase projekt URL-t és anon/publishable kulcsot.');return false}saveSbConfig();return true}
+async function sbRequest(path,opts={}){let c=sbConfig(),s=sbSession();let headers={'apikey':c.key,'Authorization':'Bearer '+(s?.access_token||c.key),'Content-Type':'application/json',...(opts.headers||{})};let r=await fetch(c.url+path,{...opts,headers});let text=await r.text();let data=text?JSON.parse(text):null;if(!r.ok)throw Error(data?.msg||data?.message||data?.error_description||text||r.status);return data}
+function sbHandleMagicLink(){let hash=new URLSearchParams(location.hash.slice(1));let token=hash.get('access_token'),refresh=hash.get('refresh_token');if(token){saveSbSession({access_token:token,refresh_token:refresh,expires_at:Date.now()+Number(hash.get('expires_in')||3600)*1000});history.replaceState(null,'',location.pathname+location.search);cloudStatus('Emailes belépés sikerült. Most használhatod a felhőszinkront.');}}
+async function sbRefresh(){let s=sbSession();if(!s?.refresh_token)return s;if(s.expires_at>Date.now()+60000)return s;let c=sbConfig();let r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});let d=await r.json();if(!r.ok)throw Error(d.error_description||d.msg||'Token frissítés sikertelen');let n={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+d.expires_in*1000};saveSbSession(n);return n}
+document.getElementById('sbLogin').onclick=async()=>{try{if(!sbValid())return;let email=sbEmailInput.value.trim();if(!email){cloudStatus('Írd be az email címed.');return}let c=sbConfig();let r=await fetch(c.url+'/auth/v1/otp',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true,email_redirect_to:location.href.split('#')[0]})});let d=await r.json();if(!r.ok)throw Error(d.msg||d.error_description||JSON.stringify(d));cloudStatus('Belépő link elküldve. Nyisd meg az emailt ezen az eszközön, majd térj vissza ide.')}catch(e){cloudStatus('Belépési hiba: '+e.message)}};
+document.getElementById('sbSaveCloud').onclick=async()=>{try{if(!sbValid())return;let s=await sbRefresh();if(!s?.access_token){cloudStatus('Előbb jelentkezz be az emailes linkkel.');return}await sbRequest('/rest/v1/activity_wordlists?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:(await sbRequest('/auth/v1/user')).id,words:pool,updated_at:new Date().toISOString()})});cloudStatus('☁️ Felhőbe mentve. Másik eszközön belépés után betöltheted.')}catch(e){cloudStatus('Felhőmentési hiba: '+e.message)}};
+document.getElementById('sbLoadCloud').onclick=async()=>{try{if(!sbValid())return;let s=await sbRefresh();if(!s?.access_token){cloudStatus('Előbb jelentkezz be az emailes linkkel.');return}let user=await sbRequest('/auth/v1/user');let rows=await sbRequest('/rest/v1/activity_wordlists?user_id=eq.'+encodeURIComponent(user.id)+'&select=words');if(!rows.length){cloudStatus('Még nincs felhős szólistád. Mentés gombbal töltsd fel ezt.');return}for(let t of types)if(Array.isArray(rows[0].words[t]))pool[t]=rows[0].words[t].map(String);savePool();renderWords();cloudStatus('☁️ Felhős szólista betöltve és helyben is mentve.')}catch(e){cloudStatus('Felhőbetöltési hiba: '+e.message)}};
+try{let c=JSON.parse(localStorage.getItem(sbStoreKey)||'null');if(c){sbUrlInput.value=c.url||'';sbKeyInput.value=c.key||''}}catch(e){}
+sbHandleMagicLink();
 </script>
 </body></html>
