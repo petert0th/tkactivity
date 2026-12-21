@@ -1,0 +1,59 @@
+# ACTIVITY!!! 🌲
+
+Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság.
+
+Statikus (sima HTML/CSS/JS) party játék, GitHub Pages-re és helyi megnyitásra is. Nincs build, nincs backend, nincs fiók.
+
+## Fájlok
+
+| Fájl | Mire jó |
+|---|---|
+| `index.html`, `game.js` | A játék: csapatok, kocka, erdei tábla, feladatok, időzítő |
+| `words.html`, `wordmanager.js` | **Szógyár**: külön oldal a szólista kezelésére |
+| `store.js` | Közös szólistatár, a játék és a Szógyár is ezt használja |
+| `style.css` | Közös kinézet |
+| `words.json` | A közös szólista (ezt töltöd fel a repóba) |
+| `defaults.js` | A `words.json` másolata, hogy fájlból megnyitva / offline is legyen szólista (generált) |
+| `tools/sync-defaults.py` | `words.json` → `defaults.js` |
+| `activity-hungarian.html` | Átirányítás az `index.html`-re (a régi link ne törjön el) |
+
+## GitHub Pages telepítés
+
+1. Töltsd fel a mappa teljes tartalmát a GitHub-repód gyökerébe (a `tools/` mappa elhagyható).
+2. **Settings → Pages**: `main` branch / root mappa.
+3. Nyisd meg a GitHub Pages URL-t.
+
+Helyben is megy: nyisd meg az `index.html`-t (vagy `python3 -m http.server`). Fájlból (`file://`) megnyitva a beépített `defaults.js` szólistát használja.
+
+## Hogyan játsszátok
+
+Egyetlen játékmód van: erdei ösvény.
+
+1. Vegyetek fel legalább 2 csapatot (a ✕ gombbal törölhető), válasszatok köridőt és táblaméretet.
+2. A soron lévő csapat **körönként egyszer** dob, ezután kap egy feladatot (rajzolás, mutogatás, körülírás, rímelés).
+3. Siker esetén a csapat kövét a dobás értékével léptetjük előre. Passzra a kő marad, a következő csapat jön.
+4. Aki először eléri a célmezőt, nyer.
+
+A játékállapot (csapatok, kövek helye, aktuális kör, dobás, feladat, hátralévő idő) a böngészőben mentődik, így a Szógyárba átlépve vagy újratöltve ugyanott folytatódik, és nem lehet újradobni.
+
+## Szólista és megosztás
+
+- A Szógyár (`words.html`) és a játék **ugyanazt** a listát használja: localStorage kulcs `activity_custom_pool`, formátum `{ "kategória": ["szó", ...] }`, azonos a `words.json`-nal és a korábbi exportokkal.
+- Friss böngészőben (nincs még helyi mentés) a repóban lévő `words.json` látszik, de **nem mentődik el** magától: a repó későbbi bővítései így eljutnak ide. Az első szerkesztéssel jön létre a saját helyi lista.
+- A meglévő helyi listát semmi nem írja felül magától. Új alapszavakhoz a Szógyár **„Hiányzó szavak hozzáadása a közös listából”** gombját használd: ez csak pótol, nem töröl semmit.
+- A **„Közös szólista betöltése”** és az **import** felülírja a helyi listát, ezért megerősítést kér.
+- Megerősítést kér még: Új játék, Visszaállítás, csapat törlése, szó törlése, mentetlen szerkesztés elhagyása.
+
+A GitHub Pages statikus tárhely, ezért a böngészőből nem lehet közvetlenül visszaírni a repóba. A közösítés menete:
+
+1. Szógyár → **Közös words.json export**.
+2. Cseréld le vele a repóban a `words.json` fájlt.
+3. (Ajánlott) futtasd a `python3 tools/sync-defaults.py` parancsot, és töltsd fel a frissült `defaults.js`-t is.
+
+Nem kell hozzá Supabase, bejelentkezés, token vagy külön adatbázis.
+
+## Tudnivalók
+
+- A játékállapot és a szólista böngészőnként / eszközönként külön mentődik (localStorage). Két eszköz között a `words.json` export a híd.
+- Privát böngészőablakban a mentés nem biztos, hogy megmarad.
+- Mozgáskorlátozás-barát: ha a rendszer „kevesebb mozgást” kér, a kövek animáció nélkül ugranak a helyükre.
