@@ -119,3 +119,11 @@ code{background:#0003;padding:1px 6px;border-radius:6px}
 .guessq{margin:0;font-size:1.25rem;font-weight:1000;color:#f0d99c}
 .guessbtns{display:grid;gap:8px}
 .guessbtns button{display:flex;align-items:center;justify-content:center;gap:10px}
+
+/* Szógyár: alapból csak olvasható */
+.lockbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 14px;padding:10px 14px;border:2px dashed #829c68;border-radius:18px 14px 20px 13px;background:#0d2318aa;font-size:.9rem}
+.lockbar button{width:auto;flex:none;padding:8px 14px}
+#wordsPanel.ro .editonly{display:none!important}
+#wordsPanel.ro .wordrow{grid-template-columns:1fr}
+#wordsPanel.ro .wordrow button{display:none}
+#wordsPanel.ro .wordrow input{background:#d9cfae;cursor:default;box-shadow:none}

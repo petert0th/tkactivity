@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#183c2b">
 <title>ACTIVITY!!!</title>
-<link rel="stylesheet" href="style.css?v=20261221-2325">
+<link rel="stylesheet" href="style.css?v=20261221-2335">
 </head>
 <body>
 
@@ -92,9 +92,10 @@
 <li>Házi szabályok szabadon, a barátságok kárára.</li></ul></details></section>
 
 <section class="panel" id="szogyar"><details id="wordsPanel"><summary>🧠 Szógyár: itt születik a verbális katasztrófa</summary>
-<p class="small">Nézd, szerkeszd, töröld vagy adj hozzá szavakat. A módosítások ebben a böngészőben mentődnek, és a játék ugyanezt a listát használja. Export/import mentőöv, hogy ne vesszen el a szóanyag.</p>
+<div class="lockbar" id="lockBar"><span id="lockText">🔒 Csak olvasható. Böngészhetsz, kereshetsz és exportálhatsz; a szerkesztéshez fel kell oldanod.</span><button class="purple" id="unlockWords">🔓 Szerkesztés feloldása</button></div>
+<p class="small">Nézd, szerkeszd, töröld vagy adj hozzá szavakat. A módosítások csak ebben a böngészőben mentődnek (a GitHubon lévő közös listát nem érintik), és a játék ugyanezt a listát használja. Export/import mentőöv, hogy ne vesszen el a szóanyag.</p>
 
-<div class="row">
+<div class="row editonly">
   <div><label for="wordCategory">Kategória (új szóhoz)</label><select id="wordCategory"></select></div>
   <div><label for="newWord">Új szó / kifejezés</label><input id="newWord" placeholder="Pl. másnapos unikornis"></div>
   <div style="flex:.6"><label>&nbsp;</label><button class="green" id="addWord">➕ Bedobom!</button></div>
@@ -102,12 +103,12 @@
 
 <div class="row" style="margin-top:14px">
   <button class="blue" id="exportWords">⬇️ Szólista export JSON</button>
-  <div><label for="importWords">JSON visszatöltése (felülírja a helyi listát)</label><input type="file" id="importWords" accept=".json,application/json"></div>
+  <div class="editonly"><label for="importWords">JSON visszatöltése (felülírja a helyi listát)</label><input type="file" id="importWords" accept=".json,application/json"></div>
 </div>
 
 <details id="sharedDetails" style="margin:14px 0"><summary>🌐 Közös szólista GitHubról</summary>
 <p class="small">A játék a GitHub Pages mellé feltöltött <code>words.json</code> fájlt használja közös listaként. A szerkesztés helyben, ebben a böngészőben mentődik. Ha közösíteni akarod a változtatásokat, exportáld a JSON-t, majd cseréld le vele a repóban lévő <code>words.json</code> fájlt (és futtasd a <code>tools/sync-defaults.py</code>-t). Nincs fiók, nincs belépés, nincs felhővarázslat.</p>
-<div class="row"><button class="blue" id="loadSharedWords">🌲 Közös szólista betöltése (felülír)</button><button class="green" id="mergeSharedWords">➕ Hiányzó szavak hozzáadása a közös listából</button><button class="purple" id="exportSharedWords">⬇️ Közös words.json export</button></div>
+<div class="row"><button class="blue editonly" id="loadSharedWords">🌲 Közös szólista betöltése (felülír)</button><button class="green editonly" id="mergeSharedWords">➕ Hiányzó szavak hozzáadása a közös listából</button><button class="purple" id="exportSharedWords">⬇️ Közös words.json export</button></div>
 <div class="status" id="sharedStatus">A „hozzáadás” gomb semmit nem töröl: csak a nálad még hiányzó szavakat teszi be.</div>
 </details>
 
@@ -121,9 +122,9 @@
 
 </main>
 
-<script src="defaults.js?v=20261221-2325"></script>
-<script src="store.js?v=20261221-2325"></script>
-<script src="game.js?v=20261221-2325"></script>
-<script src="wordmanager.js?v=20261221-2325"></script>
+<script src="defaults.js?v=20261221-2335"></script>
+<script src="store.js?v=20261221-2335"></script>
+<script src="game.js?v=20261221-2335"></script>
+<script src="wordmanager.js?v=20261221-2335"></script>
 </body>
 </html>

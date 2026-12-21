@@ -122,6 +122,13 @@
     resetRun(); S.phase = 'play'; save(); renderAll();
   }
   function startNewGame() {
+    if (S.phase === 'setup') {                                   // kezdőképernyőn a logó mindent töröl: csapatok, beállítások
+      const dirty = S.teams.length || $('teamName').value || $('duration').value !== '60' || $('length').value !== '40' || $('duel').checked;
+      if (!dirty) return;
+      if (!window.confirm('Biztosan törlöd a csapatokat és a beállításokat?')) return;
+      S.teams = []; S.pos = []; S.duration = 60; S.steps = 40; S.duel = false; resetRun(); S.msg = ''; $('teamName').value = ''; save(); renderAll();
+      return;
+    }
     if (!window.confirm('Biztosan új játékot indítasz? A mostani játék állapota elveszik.')) return;
     stopTimer(); animToken++; busy = false; choosing = false;
     resetRun(); S.phase = 'setup'; S.msg = ''; save(); renderAll();
@@ -205,7 +212,7 @@
     hide('pass', over || !seen); $('pass').disabled = busy;
     $('feedback').textContent = S.msg || ''; hide('feedback', !S.msg);
   }
-  function show() { $('newGame').disabled = S.phase === 'setup'; $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
+  function show() { $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
   function renderAll() { renderSetup(); show(); if (S.phase !== 'setup') { renderTurn(); renderBoard(); } }
 
   /* ---------- tábla: elrendezés ---------- */

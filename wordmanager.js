@@ -5,7 +5,7 @@
   const store = window.WordStore, TYPES = store.types, pool = () => store.pool;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lc = store.lc;
-  let filter = 'all', leaving = false;
+  let filter = 'all', leaving = false, unlocked = false;
 
   const dirtyRows = () => $('wordRows').querySelectorAll('.wordrow.dirty');
   const hasDirty = () => dirtyRows().length > 0;
@@ -14,10 +14,22 @@
 
   const rowHTML = (ti, i, w) => `<div class="wordrow" data-ti="${ti}" data-i="${i}"><input value="${esc(w)}" data-orig="${esc(w)}" aria-label="Szó ${i + 1}"><button class="blue" data-save disabled title="Mentés" aria-label="Mentés">💾</button><button class="pink" data-del title="Törlés" aria-label="Törlés">🗑️</button></div>`;
 
+  /* alapból csak olvasható: véletlen módosítás ellen. A módosítások amúgy is csak a saját böngészőben maradnak (a repó words.json-ját nem érintik). */
+  function applyLock() {
+    $('wordsPanel').classList.toggle('ro', !unlocked);
+    $('wordRows').querySelectorAll('.wordrow input').forEach(i => { i.readOnly = !unlocked; });
+    $('lockText').textContent = unlocked ? '🔓 Szerkesztés feloldva. Újratöltéskor újra zárolódik.' : '🔒 Csak olvasható. Böngészhetsz, kereshetsz és exportálhatsz; a szerkesztéshez fel kell oldanod.';
+    $('unlockWords').textContent = unlocked ? '🔒 Zárolás' : '🔓 Szerkesztés feloldása';
+  }
+  $('unlockWords').onclick = () => {
+    if (unlocked && hasDirty()) { alert('Előbb mentsd vagy told vissza a módosított szavakat, aztán zárolhatsz.'); return; }
+    unlocked = !unlocked; applyLock();
+  };
+
   function renderAll() {
     $('wordCategory').innerHTML = TYPES.map(t => `<option>${esc(t)}</option>`).join('');
     $('wordRows').innerHTML = TYPES.map((t, ti) => `<section class="catgroup" data-ti="${ti}"><h3>${esc(t)}</h3><div class="rows">${pool()[t].map((w, i) => rowHTML(ti, i, w)).join('')}</div></section>`).join('');
-    renderFilters(); applyFilter();
+    renderFilters(); applyFilter(); applyLock();
   }
   function renderFilters() {
     const btn = (key, label, n) => `<button class="${filter === key ? 'on' : ''}" data-f="${key}" aria-pressed="${filter === key}">${esc(label)} (${n})</button>`;
@@ -38,6 +50,7 @@
   }
 
   function saveRow(row) {
+    if (!unlocked) return;
     const input = row.querySelector('input'), t = TYPES[+row.dataset.ti], i = +row.dataset.i, v = input.value.trim();
     if (!v || v === input.dataset.orig) return;
     if (pool()[t].some((w, k) => k !== i && lc(w) === lc(v))) { alert('Ez már benne van!'); return; }
@@ -45,6 +58,7 @@
     input.value = v; input.dataset.orig = v; row.classList.remove('dirty'); row.querySelector('[data-save]').disabled = true;
   }
   function deleteRow(row) {
+    if (!unlocked) return;
     if (!window.confirm('Biztosan törlöd ezt a szót?')) return;
     const group = row.parentElement, t = TYPES[+row.dataset.ti], i = +row.dataset.i;
     pool()[t].splice(i, 1); saved(); row.remove();
@@ -52,12 +66,13 @@
     renderFilters(); applyFilter();
   }
   function addWord() {
+    if (!unlocked) return;
     const v = $('newWord').value.trim(), ti = $('wordCategory').selectedIndex, t = TYPES[ti];
     if (!v) return;
     if (pool()[t].some(w => lc(w) === lc(v))) { alert('Ez már benne van!'); return; }
     pool()[t].push(v); saved();
     const rows = $('wordRows').querySelector(`.catgroup[data-ti="${ti}"] .rows`);
-    rows.insertAdjacentHTML('beforeend', rowHTML(ti, pool()[t].length - 1, v));
+    rows.insertAdjacentHTML('beforeend', rowHTML(ti, pool()[t].length - 1, v)); applyLock();
     $('newWord').value = ''; $('search').value = ''; if (filter !== 'all' && filter !== String(ti)) filter = String(ti);
     renderFilters(); applyFilter();
     const row = rows.lastElementChild; row.classList.add('flash'); row.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -76,7 +91,7 @@
   $('exportWords').onclick = () => store.download('activity-szolista.json');
   $('exportSharedWords').onclick = () => { store.download('words.json'); $('sharedStatus').textContent = 'words.json exportálva. Töltsd fel a GitHub repóba a HTML mellé (a régi helyére).'; };
   $('importWords').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
+    const f = e.target.files[0]; if (!f || !unlocked) { e.target.value = ''; return; }
     try {
       const data = JSON.parse(await f.text());
       if (!store.valid(data)) throw Error('Nem megfelelő szólista JSON');
@@ -87,11 +102,13 @@
 
   /* közös words.json */
   $('loadSharedWords').onclick = async () => {
+    if (!unlocked) return;
     let data; try { data = await store.fetchShared(); } catch (e) { $('sharedStatus').textContent = 'A közös words.json most nem érhető el (' + e.message + '). A helyi szólistád ettől még megmarad.'; return; }
     if (!window.confirm('A betöltés felülírja a jelenlegi szólistát. Folytatod?')) return;
     store.replace(data); renderAll(); $('sharedStatus').textContent = '🌲 Közös szólista betöltve. ' + stamp();
   };
   $('mergeSharedWords').onclick = async () => {
+    if (!unlocked) return;
     let data, from = 'a közös words.json-ból';
     try { data = await store.fetchShared(); } catch (e) { data = store.defaults; from = 'a beépített alaplistából (a words.json nem érhető el)'; }
     if (hasDirty() && !window.confirm('Mentetlen módosításaid vannak, ezek elvesznek. Folytatod?')) return;

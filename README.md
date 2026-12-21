@@ -78,3 +78,9 @@ Pontosan két csapatnál a beállításnál bekapcsolható. Egy-egy fős csapato
 ## Kitaláló csapat (3+ csapat)
 
 Három vagy több csapatnál (párbajon kívül) a „Kitaláltuk!” után megkérdezi a játék, melyik csapat találta ki a szót (a Mégse visszalép). A magyarázó csapat a dobás értékével lép; ha másik csapat találta ki, az a dobás felével, felfelé kerekítve. Ha mindketten célba érnek ugyanabban a körben, a magyarázó csapat nyer. Két csapatnál vagy párbajban nincs kérdés.
+
+## Logó és Szógyár zár
+
+- A cím (logó) mindig az **Új játék** gomb. Játék közben megerősítés után a csapatok megmaradnak, kezdőképernyőn megerősítés után minden törlődik (csapatok, beállítások); a szólistát nem érinti. Üres kezdőképernyőn nem csinál semmit.
+- A **Szógyár alapból csak olvasható**: lehet böngészni, keresni, szűrni, exportálni. Szerkesztéshez a „Szerkesztés feloldása” gomb kell; újratöltéskor újra zárol. Ez baleset elleni védelem.
+- **A GitHubon lévő `words.json`-t a látogatók nem tudják felülírni**: a szerkesztések csak a saját böngészőjük `localStorage`-ában élnek. A közös lista egyetlen módja a változtatásra a repóba pusholt új `words.json`, ehhez a GitHub-jogosultság kell (érdemes a `main` ágat védetté tenni, és csak magadnak adni írási jogot).
