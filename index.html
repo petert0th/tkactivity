@@ -57,6 +57,7 @@ const pool={
 '🗣️ Körülírás':['Balaton','gulyásleves','Rubik-kocka','Lánchíd','paprika','forint','túró rudi','hétfő','személyi igazolvány','MÁV','tűzoltó','könyvtár','villám','kávéfőző','fakanál','szilveszter','szomszéd','szerencse','szabadság','kifli','pelep','rák','kábítószer'],
 '🎵 Rímelés':['macska','ablak','vonat','barack','király','cipő','csiga','pohár','tenger','hajó','asztal','róka','szerelem','körte','csillag','hinta','kacsa','álom','ház','labda','pelep','rák','kábítószer']
 };
+const $=id=>document.getElementById(id);
 const types=Object.keys(pool);let teams=[],pos=[],scores=[],turn=0,steps=40,style='classic',duration=60,remaining=60,tick=null,current=null,shown=false,rolled=0;
 try{const saved=JSON.parse(localStorage.getItem('activity_custom_pool')||'null');if(saved)for(const type of types)if(Array.isArray(saved[type]))pool[type]=saved[type]}catch(e){}
 function savePool(){try{localStorage.setItem('activity_custom_pool',JSON.stringify(pool))}catch(e){}}
@@ -77,7 +78,6 @@ $('newWord').onkeydown=e=>{if(e.key==='Enter')$('addWord').click()};
 $('toggleWords').onclick=()=>{$('wordManager').classList.toggle('hidden');if(!$('wordManager').classList.contains('hidden')){$('wordManager').scrollIntoView({behavior:'smooth'});renderWords()}};
 $('closeWords').onclick=()=>{$('wordManager').classList.add('hidden')};
 initWordManager();
-const $=id=>document.getElementById(id);
 function renderTeams(){$('teamList').innerHTML=teams.map((t,i)=>`<div class="team"><strong>${i+1}.</strong>${esc(t)} <span class="small">${scores[i]||0} pont</span></div>`).join('')}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('addTeam').onclick=()=>{let n=$('teamName').value.trim();if(!n)n='Csapat '+(teams.length+1);if(teams.length<8){teams.push(n);scores.push(0);pos.push(0);$('teamName').value='';renderTeams()}};
