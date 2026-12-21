@@ -69,8 +69,8 @@
     S.current = pickWord(); S.shown = false; S.seen = false; S.remaining = S.duration; S.msg = '';
     save();
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { renderTurn(); return; }
-    rolling = true; renderTurn(); tumble(S.roll, () => { rolling = false; renderTurn(); });
+    if (reduce) { if (window.SFX) SFX.roll(450); renderTurn(); return; }
+    rolling = true; renderTurn(); if (window.SFX) SFX.roll(1300); tumble(S.roll, () => { rolling = false; renderTurn(); });
   }
   /* Párbaj: a kör végén (a második játékos után) dől el, ki nyert. Az első játékos célba érése nem vet véget a játéknak. */
   function duelEnd(t, msg) {
@@ -158,7 +158,7 @@
     if (S.remaining <= 0) return;
     tick = setInterval(() => {
       S.remaining--;
-      if (S.remaining <= 0) { S.remaining = 0; stopTimer(); S.msg = '⏰ Lejárt az idő! A csapat dönt.'; }
+      if (S.remaining <= 0) { S.remaining = 0; stopTimer(); S.msg = '⏰ Lejárt az idő! A csapat dönt.'; if (window.SFX) SFX.alarm(); }
       save(); renderTurn();
     }, 1000);
     renderTurn();
@@ -383,16 +383,19 @@
   function moveStone(t, before, from, to, then) {
     busy = true; const token = ++animToken; renderTurn();
     const finish = () => { if (token !== animToken) return; busy = false; if (then) { then(); return; } renderTurn(); renderStones(); };
+    if (from !== to && window.SFX) { if (!layout || reduceMotion() || $('play').classList.contains('hidden')) SFX.boink(0); }
     if (!layout || reduceMotion() || from === to || $('play').classList.contains('hidden')) { finish(); return; }
     renderStones(before, t);
     const n = to - from, u = layout.u, seg = Math.min(230, 1500 / n), total = seg * n;
-    let t0 = null, done = false;
+    let t0 = null, done = false, lastI = -1;
     const end = () => { if (done) return; done = true; finish(); };
     const frame = now => {
       if (done) return; if (token !== animToken) { done = true; return; }
       if (t0 === null) t0 = now; const e = now - t0, el = stoneEl(t); if (!el) { end(); return; }
-      if (e >= total) { end(); return; }
-      const i = Math.min(n - 1, Math.floor(e / seg)), f = (e - i * seg) / seg, ease = f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+      if (e >= total) { if (window.SFX) SFX.boink(n - 1); end(); return; }
+      const i = Math.min(n - 1, Math.floor(e / seg));
+      if (i !== lastI) { if (lastI >= 0 && window.SFX) SFX.boink(lastI); lastI = i; }
+      const f = (e - i * seg) / seg, ease = f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
       const pt = k => k === 0 ? slotOf(t, before) : k === n ? slotOf(t, S.pos) : { x: layout.spots[from + k].x, y: layout.spots[from + k].y + 12 * u };
       const a = pt(i), c = pt(i + 1), x = a.x + (c.x - a.x) * ease, y = a.y + (c.y - a.y) * ease - Math.sin(Math.PI * f) * 16 * u;
       el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);

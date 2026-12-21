@@ -83,3 +83,7 @@ Három vagy több csapatnál (párbajon kívül) a „Kitaláltuk!” után megk
 - A cím (logó) mindig az **Új játék** gomb. Játék közben megerősítés után a csapatok megmaradnak, kezdőképernyőn megerősítés után minden törlődik (csapatok, beállítások); a szólistát nem érinti. Üres kezdőképernyőn nem csinál semmit.
 - A **Szógyár alapból csak olvasható**: lehet böngészni, keresni, szűrni, exportálni. Szerkesztéshez a „Szerkesztés feloldása” gomb kell; újratöltéskor újra zárol. Ez baleset elleni védelem.
 - **A GitHubon lévő `words.json`-t a látogatók nem tudják felülírni**: a szerkesztések csak a saját böngészőjük `localStorage`-ában élnek. A közös lista egyetlen módja a változtatásra a repóba pusholt új `words.json`, ehhez a GitHub-jogosultság kell (érdemes a `main` ágat védetté tenni, és csak magadnak adni írási jogot).
+
+## Hangok
+
+`sound.js`: minden hang a böngészőben, Web Audio API-val szintetizálódik (nincs hangfájl, nincs letöltés, nincs jogdíj). Halk, tompa gombkattintás; kockadobás-koppanások; „boink” minden lépésnél (pentaton emelkedéssel); halk csipogás lejáró időnél; nagyon halk erdei háttér (szél, madár, susogás, tücsök, bagoly). Jobb felül **némítógomb**, a választás megmarad (`rakrak_muted`). A hang az első érintés/kattintás után indul (iOS ezt követeli meg), és a lap háttérbe kerülésekor leáll. iPhone-on a néma kapcsoló is elnémítja a weboldal hangjait.
