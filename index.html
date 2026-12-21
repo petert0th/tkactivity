@@ -7,21 +7,22 @@
 <style>
 :root{--bg:#fff0c9;--panel:#fffdf5;--ink:#30234a;--muted:#766c8b;--pink:#ff5792;--mint:#2ccda5;--yellow:#ffbd35;--blue:#4b9dff;--purple:#9c69ef}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 8%,#ffb8d5 0 7%,transparent 7.5%),radial-gradient(circle at 92% 18%,#a9eaff 0 8%,transparent 8.5%),linear-gradient(135deg,#fff0c9,#d9f9e9 50%,#e8dcff);color:var(--ink);font:16px/1.45 "Trebuchet MS",system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-header{padding:24px 18px 12px;text-align:center}h1{margin:0;font-size:clamp(2.5rem,8vw,4.2rem);letter-spacing:-.07em;font-weight:1000;text-shadow:3px 4px 0 #ffb8d5,6px 7px 0 #ffffff}h1 span{color:#2ccda5}header p{margin:8px auto;color:#55476f;font-weight:700;background:#ffffffa8;border:2px dashed #9c69ef;border-radius:99px;padding:7px 14px;display:inline-block}
+header{padding:24px 18px 12px;text-align:center}h1{margin:0;font-size:clamp(2.5rem,8vw,4.2rem);letter-spacing:-.07em;font-weight:1000;text-shadow:3px 4px 0 #ffb8d5,6px 7px 0 #ffffff}h1 span{color:#2ccda5}header:after{content:"Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság.";display:inline-block;margin:8px auto;color:#55476f;font-weight:900;background:#ffffffa8;border:2px dashed #9c69ef;border-radius:99px;padding:7px 14px;transform:rotate(1deg)}
 main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:16px}.panel{background:var(--panel);border:3px solid #30234a;border-radius:28px;padding:20px;box-shadow:7px 8px 0 #30234a;position:relative}
-.panel h2{font-weight:1000;letter-spacing:-.03em}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}label{display:block;color:var(--muted);font-size:.85rem;font-weight:800;margin-bottom:5px}input,select,button{font:inherit;font-weight:700;border-radius:16px;border:2px solid #30234a;padding:12px;background:#fff;color:var(--ink);width:100%}button{cursor:pointer;background:var(--mint);color:#30234a;font-weight:1000;border:2px solid #30234a;box-shadow:3px 4px 0 #30234a;transition:transform .12s,box-shadow .12s}button:active{transform:translate(3px,4px);box-shadow:none}button.secondary{background:#c9b4ff;color:#30234a}button.pink{background:#ff8db7}button.yellow{background:#ffcf5a}.teams{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.team{padding:10px 14px;border-radius:18px;background:#e6dcff;border:2px solid #30234a;display:flex;gap:10px;align-items:center;font-weight:800}.team strong{color:#159b7c}.board{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}.tile{min-height:72px;border-radius:18px;background:#d6f7ed;border:2px solid #30234a;box-shadow:2px 3px 0 #30234a;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:.8rem;color:#55476f;position:relative;font-weight:900}.tile:nth-child(3n){background:#ffe0ee}.tile:nth-child(3n+1){background:#fff0b8}.tile .num{position:absolute;top:4px;left:7px;font-size:.65rem;opacity:.55}.tile.active{outline:4px solid var(--pink);background:#ffb8d5;color:#30234a}.tile.finish{background:#ffcf5a;color:#30234a}.tile .marker{font-size:1.2rem;display:block}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.badge{display:inline-block;padding:7px 13px;border-radius:99px;background:#c9b4ff;color:#30234a;font-weight:1000;border:2px solid #30234a;transform:rotate(-2deg)}.challenge{text-align:center;padding:20px 10px}.challenge h2{font-size:clamp(1.7rem,6vw,3rem);margin:10px 0}.word{font-size:clamp(2rem,8vw,4rem);font-weight:1000;letter-spacing:-.04em;color:#ff5792;overflow-wrap:anywhere;text-shadow:2px 2px 0 #ffcf5a}.hiddenword{filter:blur(13px);user-select:none}.timer{font-size:2.2rem;font-weight:1000;color:#9c69ef;text-shadow:1px 2px #c9b4ff}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.small{font-size:.85rem;color:var(--muted);font-weight:700}details summary{cursor:pointer;font-weight:1000;color:#9c69ef}details p,details li{color:var(--muted)}.hidden{display:none!important}
+.panel h2{font-weight:1000;letter-spacing:-.03em}.panel:nth-child(odd){transform:rotate(-.25deg)}.panel:nth-child(even){transform:rotate(.2deg)}.wordrow input{min-width:0}.wordrow button{min-width:70px}.badge:after{content:" ✨"}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}label{display:block;color:var(--muted);font-size:.85rem;font-weight:800;margin-bottom:5px}input,select,button{font:inherit;font-weight:700;border-radius:16px;border:2px solid #30234a;padding:12px;background:#fff;color:var(--ink);width:100%}button{cursor:pointer;background:var(--mint);color:#30234a;font-weight:1000;border:2px solid #30234a;box-shadow:3px 4px 0 #30234a;transition:transform .12s,box-shadow .12s}button:active{transform:translate(3px,4px);box-shadow:none}button.secondary{background:#c9b4ff;color:#30234a}button.pink{background:#ff8db7}button.yellow{background:#ffcf5a}.teams{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.team{padding:10px 14px;border-radius:18px;background:#e6dcff;border:2px solid #30234a;display:flex;gap:10px;align-items:center;font-weight:800}.team strong{color:#159b7c}.board{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}.tile{min-height:72px;border-radius:18px;background:#d6f7ed;border:2px solid #30234a;box-shadow:2px 3px 0 #30234a;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:.8rem;color:#55476f;position:relative;font-weight:900}.tile:nth-child(3n){background:#ffe0ee}.tile:nth-child(3n+1){background:#fff0b8}.tile .num{position:absolute;top:4px;left:7px;font-size:.65rem;opacity:.55}.tile.active{outline:4px solid var(--pink);background:#ffb8d5;color:#30234a}.tile.finish{background:#ffcf5a;color:#30234a}.tile .marker{font-size:1.2rem;display:block}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.badge{display:inline-block;padding:7px 13px;border-radius:99px;background:#c9b4ff;color:#30234a;font-weight:1000;border:2px solid #30234a;transform:rotate(-2deg)}.challenge{text-align:center;padding:20px 10px}.challenge h2{font-size:clamp(1.7rem,6vw,3rem);margin:10px 0}.word{font-size:clamp(2rem,8vw,4rem);font-weight:1000;letter-spacing:-.04em;color:#ff5792;overflow-wrap:anywhere;text-shadow:2px 2px 0 #ffcf5a}.hiddenword{filter:blur(13px);user-select:none}.timer{font-size:2.2rem;font-weight:1000;color:#9c69ef;text-shadow:1px 2px #c9b4ff}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.small{font-size:.85rem;color:var(--muted);font-weight:700}details summary{cursor:pointer;font-weight:1000;color:#9c69ef}details p,details li{color:var(--muted)}.hidden{display:none!important}
 @media(max-width:560px){.board{grid-template-columns:repeat(4,1fr)}.tile{min-height:60px}.actions{grid-template-columns:1fr}.panel{padding:15px}}
 </style>
 </head>
 <body>
-<header><h1>ACTI<span>VITY</span></h1><p>Magyar partyjáték • A szabályokat ti őrzitek 😄</p></header>
+<header><h1>ACTI<span>VITY</span></h1></header>
 <main>
 <section class="panel" id="setup">
 <h2>🎲 Játék indítása</h2>
 <div class="row"><div><label>Csapat neve</label><input id="teamName" placeholder="Pl. Zsenik" maxlength="24"></div><div style="flex:0.5"><label>&nbsp;</label><button id="addTeam" class="secondary">+ Csapat</button></div></div>
 <div class="teams" id="teamList"></div>
 <div class="row" style="margin-top:14px"><div><label>Köridő</label><select id="duration"><option value="60">60 másodperc</option><option value="90">90 másodperc</option><option value="120">120 másodperc</option><option value="0">Idő nélkül</option></select></div><div><label>Játékhossz</label><select id="length"><option value="30">30 mező</option><option value="40" selected>40 mező</option><option value="50">50 mező</option></select></div><div><label>Játékstílus</label><select id="style"><option value="classic">Táblás Activity</option><option value="points">Pontgyűjtő party</option></select></div></div>
-<button id="start" style="margin-top:14px">Induljon a játék!</button>
+<button id="start" style="margin-top:14px">🚀 Induljon a teljesen komolytalan játék!</button>
+<button class="pink" id="toggleWords" style="margin-top:12px">🧠 Szólista / szógyár megnyitása</button>
 <p class="small">Legalább 2 csapat ajánlott. A szavak helyben, véletlenszerűen kerülnek elő, internetkapcsolat nem kell.</p>
 </section>
 <section class="panel hidden" id="play">
@@ -38,6 +39,14 @@ main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:16px}.panel{back
 <p class="small" id="feedback">Dobj, nézd meg a feladatot, majd indulhat a kör. A sikeres körben a dobás értékével léptek.</p>
 <div class="row"><button class="secondary" id="rulesBtn">📖 Szabályok</button><button class="secondary" id="newGame">Új játék</button><button class="secondary" id="reset">Visszaállítás</button></div>
 </section>
+<section class="panel hidden" id="wordManager">
+<h2>🧠 Szógyár™</h2>
+<p class="small">Nézd át a szavakat, javítsd őket, törölj, vagy gyárts újakat. A változtatások ezen az eszközön elmentődnek.</p>
+<div class="row"><div><label>Kategória</label><select id="wordCategory"></select></div><div><label>Új szó / kifejezés</label><input id="newWord" placeholder="Pl. másnapos unikornis"></div><div style="flex:.6"><label>&nbsp;</label><button id="addWord">➕ Bedobom!</button></div></div>
+<div id="wordCount" class="badge" style="margin:14px 0">0 szó</div>
+<div id="wordRows" style="display:grid;gap:8px"></div>
+<button class="secondary" id="closeWords" style="margin-top:14px">🙈 Szógyár bezárása</button>
+</section>
 <section class="panel"><details id="rules"><summary>📖 Mini szabálykönyv</summary>
 <ul><li>Alkossatok legalább két csapatot. Felváltva kerül sorra minden csapat.</li><li>A soron lévő csapat dob, majd húz egy véletlen feladatot.</li><li><b>Rajzolás:</b> rajzolj, beszéd és betűk nélkül. <b>Mutogatás:</b> beszéd és hangutánzás nélkül.</li><li><b>Körülírás:</b> magyarázd el a szót, de ne mondd ki, ne használd a szó részeit vagy közvetlen fordítását.</li><li><b>Rímelés:</b> csak rímelő szavakkal/versikével segíthetsz, a cél szó kimondása nélkül.</li><li>A többiek döntik el, elfogadható-e a megoldás, volt-e szabályszegés, illetve jár-e a lépés. A játék nem bíró.</li><li>Siker esetén a csapat a dobás értékével lép. Passznál nincs lépés. A célmező elérésével vagy túllépésével nyer a csapat.</li><li>Ha pontgyűjtő módot választottatok, minden siker 1 pont, a legtöbb pont nyer a megbeszélt körszám után.</li><li>Szabadon házi szabályozhatjátok a tiltott szavakat, időt, passzokat és a vitás helyzeteket.</li></ul></details></section>
 </main>
@@ -49,6 +58,25 @@ const pool={
 '🎵 Rímelés':['macska','ablak','vonat','barack','király','cipő','csiga','pohár','tenger','hajó','asztal','róka','szerelem','körte','csillag','hinta','kacsa','álom','ház','labda','pelep','rák','kábítószer']
 };
 const types=Object.keys(pool);let teams=[],pos=[],scores=[],turn=0,steps=40,style='classic',duration=60,remaining=60,tick=null,current=null,shown=false,rolled=0;
+try{const saved=JSON.parse(localStorage.getItem('activity_custom_pool')||'null');if(saved)for(const type of types)if(Array.isArray(saved[type]))pool[type]=saved[type]}catch(e){}
+function savePool(){try{localStorage.setItem('activity_custom_pool',JSON.stringify(pool))}catch(e){}}
+function initWordManager(){
+  $('wordCategory').innerHTML=types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  renderWords();
+}
+function renderWords(){
+  const type=$('wordCategory').value||types[0],words=pool[type]||[];
+  $('wordCount').textContent=words.length+' szó / kifejezés';
+  $('wordRows').innerHTML=words.map((w,i)=>`<div class="row wordrow"><input aria-label="Szó ${i+1}" value="${esc(w)}" data-word-index="${i}"><button class="secondary" data-save-word="${i}" style="flex:.5">💾 Mentés</button><button class="pink" data-delete-word="${i}" style="flex:.4">🗑️ Törlés</button></div>`).join('');
+  $('wordRows').querySelectorAll('[data-save-word]').forEach(btn=>btn.onclick=()=>{let i=+btn.dataset.saveWord,v=$('wordRows').querySelector(`[data-word-index="${i}"]`).value.trim();if(!v)return;pool[type][i]=v;savePool();renderWords()});
+  $('wordRows').querySelectorAll('[data-delete-word]').forEach(btn=>btn.onclick=()=>{pool[type].splice(+btn.dataset.deleteWord,1);savePool();renderWords()});
+}
+$('wordCategory').onchange=renderWords;
+$('addWord').onclick=()=>{let v=$('newWord').value.trim(),type=$('wordCategory').value;if(!v)return;if(pool[type].some(w=>w.toLocaleLowerCase('hu')===v.toLocaleLowerCase('hu'))){alert('Ez a szó már benne van!');return}pool[type].push(v);$('newWord').value='';savePool();renderWords()};
+$('newWord').onkeydown=e=>{if(e.key==='Enter')$('addWord').click()};
+$('toggleWords').onclick=()=>{$('wordManager').classList.toggle('hidden');if(!$('wordManager').classList.contains('hidden')){$('wordManager').scrollIntoView({behavior:'smooth'});renderWords()}};
+$('closeWords').onclick=()=>{$('wordManager').classList.add('hidden')};
+initWordManager();
 const $=id=>document.getElementById(id);
 function renderTeams(){$('teamList').innerHTML=teams.map((t,i)=>`<div class="team"><strong>${i+1}.</strong>${esc(t)} <span class="small">${scores[i]||0} pont</span></div>`).join('')}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
