@@ -231,7 +231,7 @@
 
   /* ---------- tábla: elrendezés ---------- */
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  const colsFor = () => Math.min($('board').clientWidth || innerWidth, innerWidth) < 560 ? 5 : 10;
+  const colsFor = () => Math.min($('board').clientWidth || innerWidth, innerWidth) < 560 ? 5 : 8;
 
   /* A mezők sorszám szerint állnak az ösvényen (kígyózva): spots[i] = az i. mező közepe. A kő pozíciója mindig S.pos[csapat] indexből → spots[...] koordináta. */
   function makeLayout(steps, cols) {
@@ -307,9 +307,9 @@
   const DEFS = `
 <radialGradient id="ground" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#4a7a4b"/><stop offset=".6" stop-color="#325c3c"/><stop offset="1" stop-color="#1b3f2b"/></radialGradient>
 <radialGradient id="clearing"><stop offset="0" stop-color="#bcd079" stop-opacity=".85"/><stop offset=".65" stop-color="#8fb560" stop-opacity=".45"/><stop offset="1" stop-color="#6aa04f" stop-opacity="0"/></radialGradient>
-<radialGradient id="tg0" cx=".34" cy=".25" r=".85"><stop offset="0" stop-color="#f0e2b6"/><stop offset=".72" stop-color="#b6a36f"/><stop offset="1" stop-color="#9a8856"/></radialGradient>
-<radialGradient id="tg1" cx=".35" cy=".2" r=".85"><stop offset="0" stop-color="#d6e0a1"/><stop offset=".76" stop-color="#829b61"/><stop offset="1" stop-color="#6c8750"/></radialGradient>
-<radialGradient id="tg2" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#ead1a0"/><stop offset=".8" stop-color="#a77b54"/><stop offset="1" stop-color="#8d6643"/></radialGradient>
+<radialGradient id="tg0" cx=".34" cy=".25" r=".85"><stop offset="0" stop-color="#fff6d2"/><stop offset=".7" stop-color="#d9c68c"/><stop offset="1" stop-color="#b59f5f"/></radialGradient>
+<radialGradient id="tg1" cx=".35" cy=".2" r=".85"><stop offset="0" stop-color="#eaf5b4"/><stop offset=".74" stop-color="#93bc6b"/><stop offset="1" stop-color="#6f9a4e"/></radialGradient>
+<radialGradient id="tg2" cx=".3" cy=".2" r=".85"><stop offset="0" stop-color="#f8dcaa"/><stop offset=".78" stop-color="#c58d5c"/><stop offset="1" stop-color="#a06c42"/></radialGradient>
 <radialGradient id="tgF" cx=".35" cy=".2" r=".85"><stop offset="0" stop-color="#fbeeb5"/><stop offset=".8" stop-color="#d49a45"/><stop offset="1" stop-color="#b9822f"/></radialGradient>
 <path id="frond" d="M0 0 C-7 -14 -6 -30 0 -50 C6 -30 7 -14 0 0Z" stroke="#1f4a2c" stroke-width="1.5"/>
 <g id="frondL"><use href="#frond"/><path d="M0 -6 L-9 -11 M0 -12 L9 -18 M0 -19 L-8 -25 M0 -26 L8 -32 M0 -33 L-6 -38 M0 -39 L5 -43" stroke="#8cc874" stroke-width="2" fill="none" stroke-linecap="round"/></g>
@@ -346,7 +346,7 @@
     const { u, spots, steps } = L, rx = 36 * u, ry = 30 * u; let out = '';
     spots.forEach((s, i) => {
       const fin = i === steps - 1, g = fin ? 'tgF' : i % 4 === 0 && i ? 'tg2' : i % 3 === 0 ? 'tg1' : 'tg0', tilt = (i % 5) - 2, k = fin ? 1.18 : 1;
-      out += `<g data-i="${i}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${tilt})"><ellipse cx="3" cy="6" rx="${rx * k}" ry="${ry * k}" fill="#0f2417" opacity=".6"/><ellipse rx="${rx * k}" ry="${ry * k}" fill="url(#${g})" stroke="#243b28" stroke-width="2.5"/><ellipse cx="${-rx * .25}" cy="${-ry * .5}" rx="${rx * .5}" ry="${ry * .16}" fill="#fff" opacity=".32"/>`;
+      out += `<g data-i="${i}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${tilt})"><ellipse cx="3" cy="7" rx="${rx * k}" ry="${ry * k}" fill="#0b1c11" opacity=".7"/><ellipse rx="${rx * k + 3.5}" ry="${ry * k + 3.5}" fill="none" stroke="#fff3c8" stroke-width="2.2" opacity=".7"/><ellipse rx="${rx * k}" ry="${ry * k}" fill="url(#${g})" stroke="#142a1c" stroke-width="3.4"/><ellipse cx="${-rx * .25}" cy="${-ry * .5}" rx="${rx * .5}" ry="${ry * .16}" fill="#fff" opacity=".32"/>`;
       out += fin ? `<text class="tnum" y="${-ry * .12}" font-size="${14 * u}">${i + 1}</text><text class="tlabel" y="${-ry * 1.0}" font-size="${15 * u}">🏁 CÉL</text>` : `<text class="tnum" y="${-ry * .12}" font-size="${18 * u}">${i + 1}</text>`;
       if (i === 0) out += `<text class="tlabel" y="${-ry * 1.0}" font-size="${13 * u}">START</text>`;
       out += '</g>';
@@ -358,7 +358,7 @@
     const L = layout, path = `<path d="${L.d}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
     b.innerHTML = `<svg viewBox="0 0 ${L.W} ${L.H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Erdei játéktábla, ${S.steps} mező"><defs>${DEFS}</defs>
 <rect width="${L.W}" height="${L.H}" fill="url(#ground)"/><g>${L.ground}</g><g>${L.back}</g><g>${L.decor}</g>
-<g>${path} stroke="#0e2217" stroke-width="64" opacity=".5" transform="translate(0 5)"/>${path} stroke="#5f4829" stroke-width="54"/>${path} stroke="#c4a96c" stroke-width="44"/>${path} stroke="#d8c28a" stroke-width="26" opacity=".55"/>${path} stroke="#8a7448" stroke-width="3.5" stroke-dasharray="1 15" opacity=".8"/></g>
+<g>${path} stroke="#0b1c11" stroke-width="66" opacity=".6" transform="translate(0 5)"/>${path} stroke="#3f2d17" stroke-width="56"/>${path} stroke="#cfb277" stroke-width="46"/>${path} stroke="#e8d7a3" stroke-width="28" opacity=".6"/>${path} stroke="#8a7448" stroke-width="3.5" stroke-dasharray="1 15" opacity=".8"/></g>
 <g fill="#6b4f2e" opacity=".7">${L.arrows.map(a => `<path d="M-7 -7 L6 0 L-7 7 Z" transform="translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${a.ang.toFixed(0)}) scale(${L.u})"/>`).join('')}</g>
 <g>${tilesSVG(L)}</g><g id="stones"></g></svg>`;
     renderStones();
