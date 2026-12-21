@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183c2b">
+<title>ACTIVITY!!!</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topnav"><a class="navlink current" href="index.html">🌲 Játék</a><a class="navlink" href="words.html">🧠 Szógyár</a></nav>
+
+<header><h1>ACTI<br><span>VITY!!!</span></h1><p>Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság. 🌲</p></header>
+
+<main>
+
+<section class="panel" id="setup">
+<h2>🎲 Játékindítás, komolyság nélkül</h2>
+<div class="row">
+  <div><label for="teamName">Csapat neve</label><input id="teamName" placeholder="Pl. A Későn Érő Zsenik" maxlength="24"></div>
+  <div style="flex:.5"><label>&nbsp;</label><button class="blue" id="addTeam">➕ Csapat berakása</button></div>
+</div>
+<div class="teams" id="teamList"></div>
+<div class="row">
+  <div><label for="duration">Köridő</label><select id="duration"><option value="60">60 mp</option><option value="90">90 mp</option><option value="120">120 mp</option><option value="0">Idő nélkül, mint a szégyen</option></select></div>
+  <div><label for="length">Táblaméret</label><select id="length"><option value="30">30 mező</option><option value="40" selected>40 mező</option><option value="50">50 mező</option></select></div>
+</div>
+<button class="green" id="start" style="margin-top:14px">🚀 Kezdődjék a társasági leépülés!</button>
+<p class="small">Legalább 2 csapat kell. A szólistát a <a href="words.html" style="color:#f0d99c">Szógyárban</a> szerkesztheted, a játék ugyanazt használja.</p>
+</section>
+
+<div class="playgrid hidden" id="play">
+
+  <section class="panel ctrlpanel">
+    <div class="ctrl">
+      <div class="gamehead">
+        <div><span class="badge" id="turnBadge">1. csapat</span><h2 id="turnTitle">Most ti jöttök!</h2><div class="small" id="roundInfo"></div></div>
+        <div class="dicebox"><div class="small">Dobás</div><div class="diceface" id="dice">🎲</div><button class="blue" id="roll">Dobok!</button></div>
+      </div>
+
+      <div class="challenge">
+        <div class="badge" id="category">Feladat</div>
+        <p class="small" id="hint">A feladatot csak a csapatod lássa!</p>
+        <h2 class="word hiddenword" id="word">???</h2>
+        <button class="purple" id="reveal">👀 Szó felfedése</button>
+        <div class="timer" id="timer">01:00</div>
+      </div>
+
+      <div class="actions">
+        <button id="startTimer">⏱ Időzítő</button>
+        <button class="green" id="success">🏆 Kitaláltuk!</button>
+        <button class="pink" id="pass">⏭ Passz, kapitány!</button>
+      </div>
+
+      <div class="status" id="feedback" aria-live="polite">Dobj a kockával, aztán jön a feladat!</div>
+
+      <ul class="progress" id="progress"></ul>
+
+      <div class="row">
+        <button class="blue" id="rulesBtn">📖 Szabályok</button>
+        <button class="purple" id="newGame">Új játék</button>
+        <button class="pink" id="reset">Visszaállítás</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel boardpanel">
+    <div class="board" id="board"></div>
+    <p class="boardlegend">Az ösvényen a számozott köveken lépkedtek. A <b>kerek követ</b> (a csapat színe és száma) mozgatjuk, az arany szaggatott gyűrű a soron lévő csapat.</p>
+  </section>
+
+</div>
+
+<section class="panel"><details id="rules"><summary>📖 Mini szabálykönyv</summary><ul>
+<li>Legalább két csapat, felváltva jöttök. Egy kör egy csapat egy próbálkozása.</li>
+<li>A soron lévő csapat <b>körönként egyszer</b> dob a kockával (újradobni nem lehet), a dobás után jön a feladat.</li>
+<li><b>Rajzolás:</b> rajzolj, beszéd és betűk nélkül. <b>Mutogatás:</b> beszéd és hangutánzás nélkül.</li>
+<li><b>Körülírás:</b> magyarázd el, de ne mondd ki a szót, szóelemeit vagy fordítását.</li>
+<li><b>Rímelés:</b> rímelő szavakkal/versikével segíts, a cél szó kimondása nélkül.</li>
+<li>A többiek döntik el, elfogadható-e a megoldás. A játék nem bíró, hanem káoszmenedzser.</li>
+<li>Siker esetén a csapat kövét a dobás értékével léptetjük előre az erdei ösvényen. Passz vagy sikertelen kör esetén a kő marad, a következő csapat jön.</li>
+<li>Aki elsőként eléri a célmezőt, megnyeri a játékot.</li>
+<li>Házi szabályok szabadon, a barátságok kárára.</li></ul></details></section>
+
+</main>
+
+<script src="defaults.js"></script>
+<script src="store.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
