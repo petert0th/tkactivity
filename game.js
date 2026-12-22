@@ -235,14 +235,14 @@
 
   /* Tiles sit on the trail in order (snaking): spots[i] = centre of tile i. A stone's position is always S.pos[team] → spots[...] coordinates. */
   function makeLayout(steps, cols) {
-    const narrow = cols <= 5, u = narrow ? 1.2 : 1, gap = narrow ? 110 : 96, padX = narrow ? 86 : 90, rowH = 175, top = 100;
+    const narrow = cols <= 5, u = narrow ? 1.2 : 1, gap = narrow ? 122 : 102, padX = narrow ? 90 : 92, rowH = 175, top = 100;
     const rows = Math.ceil(steps / cols), W = padX * 2 + gap * (cols - 1), H = top * 2 + rowH * (rows - 1) + 30;
     const rand = rng(steps * 131 + cols * 7);
     const spots = [];
     for (let i = 0; i < steps; i++) {
       const row = Math.floor(i / cols); let c = i % cols; if (row % 2) c = cols - 1 - c;
       const wave = Math.sin(c / (cols - 1) * Math.PI) * 24 * (row % 2 ? -1 : 1);
-      spots.push({ x: padX + c * gap + (rand() - .5) * 10, y: top + row * rowH + wave + (rand() - .5) * 10 });
+      spots.push({ x: padX + c * gap + (rand() - .5) * 6, y: top + row * rowH + wave + (rand() - .5) * 10 });
     }
     const samples = [], arrows = [];
     let d = `M ${spots[0].x.toFixed(1)} ${spots[0].y.toFixed(1)}`;
@@ -332,23 +332,29 @@
 <g id="canopy"><circle cx="0" cy="0" r="46" fill="#1b4029"/><circle cx="-38" cy="14" r="34" fill="#1f4a2e"/><circle cx="40" cy="12" r="36" fill="#1d452c"/><circle cx="-8" cy="-14" r="30" fill="#2a5e38"/><circle cx="24" cy="-18" r="20" fill="#34733f"/><circle cx="-26" cy="-8" r="16" fill="#3e8247"/><circle cx="8" cy="-28" r="9" fill="#5d9d58"/></g>`;
 
   /* ---------- board: drawing ---------- */
+  /* Stones sharing a tile get a layout and a size that fit it: 1-2 in a row at full size, 3 in a row, 4 as 2x2, 5-8 in two rows, shrinking as the crowd grows. */
   function slotOffset(idx, k, u) {
-    if (k <= 4) { const sp = (k <= 3 ? 25 : 20) * u; return { x: (idx - (k - 1) / 2) * sp, y: 12 * u }; }
+    if (k === 1) return { x: 0, y: 12 * u, sc: 1 };
+    if (k === 2) return { x: (idx - .5) * 31 * u, y: 12 * u, sc: 1 };
+    if (k === 3) return { x: (idx - 1) * 27 * u, y: 12 * u, sc: .86 };
+    const sc = k === 4 ? .8 : k <= 6 ? .7 : .62, sp = (k === 4 ? 26 : k <= 6 ? 21 : 18) * u;
     const n0 = Math.ceil(k / 2), row = idx < n0 ? 0 : 1, cnt = row ? k - n0 : n0, i = row ? idx - n0 : idx;
-    return { x: (i - (cnt - 1) / 2) * 20 * u, y: (row ? 21 : 4) * u };
+    return { x: (i - (cnt - 1) / 2) * sp, y: (row ? 22 : 3) * u, sc };
   }
+  /* Start and finish tiles are drawn larger (the start is where everyone begins, so it needs the room). */
+  const tileK = (i, steps) => i === 0 || i === steps - 1 ? 1.18 : 1;
   function slotOf(team, posArr) {
     const same = []; posArr.forEach((p, i) => { if (p === posArr[team]) same.push(i); });
-    const o = slotOffset(same.indexOf(team), same.length, layout.u), s = layout.spots[posArr[team]];
-    return { x: s.x + o.x, y: s.y + o.y };
+    const f = tileK(posArr[team], layout.steps), o = slotOffset(same.indexOf(team), same.length, layout.u * f), s = layout.spots[posArr[team]];
+    return { x: s.x + o.x, y: s.y + o.y, sc: o.sc * (1 + (f - 1) * .7) };
   }
   function tilesSVG(L) {
-    const { u, spots, steps } = L, rx = 36 * u, ry = 30 * u; let out = '';
+    const { u, spots, steps } = L, rx = 42 * u, ry = 35 * u; let out = '';
     spots.forEach((s, i) => {
-      const fin = i === steps - 1, g = fin ? 'tgF' : i % 4 === 0 && i ? 'tg2' : i % 3 === 0 ? 'tg1' : 'tg0', tilt = (i % 5) - 2, k = fin ? 1.18 : 1;
-      out += `<g data-i="${i}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${tilt})"><ellipse cx="3" cy="7" rx="${rx * k}" ry="${ry * k}" fill="#0b1c11" opacity=".7"/><ellipse rx="${rx * k + 3.5}" ry="${ry * k + 3.5}" fill="none" stroke="#fff3c8" stroke-width="2.2" opacity=".7"/><ellipse rx="${rx * k}" ry="${ry * k}" fill="url(#${g})" stroke="#142a1c" stroke-width="3.4"/><ellipse cx="${-rx * .25}" cy="${-ry * .5}" rx="${rx * .5}" ry="${ry * .16}" fill="#fff" opacity=".32"/>`;
-      out += fin ? `<text class="tnum" y="${-ry * .12}" font-size="${14 * u}">${i + 1}</text><text class="tlabel" y="${-ry * 1.0}" font-size="${15 * u}">🏁 CÉL</text>` : `<text class="tnum" y="${-ry * .12}" font-size="${18 * u}">${i + 1}</text>`;
-      if (i === 0) out += `<text class="tlabel" y="${-ry * 1.0}" font-size="${13 * u}">START</text>`;
+      const fin = i === steps - 1, g = fin ? 'tgF' : i % 4 === 0 && i ? 'tg2' : i % 3 === 0 ? 'tg1' : 'tg0', tilt = (i % 5) - 2, k = tileK(i, steps);
+      out += `<g data-i="${i}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${tilt})"><ellipse cx="3" cy="7" rx="${rx * k}" ry="${ry * k}" fill="#0b1c11" opacity=".7"/><ellipse rx="${rx * k}" ry="${ry * k}" fill="url(#${g})" stroke="#142a1c" stroke-width="3.4"/><ellipse cx="${-rx * .25}" cy="${-ry * .5}" rx="${rx * .5}" ry="${ry * .16}" fill="#fff" opacity=".32"/>`;
+      out += fin ? `<text class="tnum" y="${-ry * .12}" font-size="${14 * u}">${i + 1}</text><text class="tlabel" y="${-ry * k * .98}" font-size="${15 * u}">🏁 CÉL</text>` : `<text class="tnum" y="${-ry * .12}" font-size="${18 * u}">${i + 1}</text>`;
+      if (i === 0) out += `<text class="tlabel" y="${-ry * k * .98}" font-size="${13 * u}">START</text>`;
       out += '</g>';
     });
     return out;
@@ -363,8 +369,21 @@
 <g>${tilesSVG(L)}</g><g id="stones"></g></svg>`;
     renderStones();
   }
-  function stoneSVG(t, x, y, cur) {
-    const r = 13 * layout.u;
+  /* Easter eggs: a few team names turn the round stone into an emoji (case and accent insensitive). */
+  const plain = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const EGGS = { crab: new Set(['laura', 'laurak', 'rak', 'rakocska']), octo: new Set(['plep', 'pelep', 'pelepke', 'pleplep']) };
+  const eggOf = name => { const k = plain(name); return EGGS.crab.has(k) ? 'crab' : EGGS.octo.has(k) ? 'octo' : null; };
+  function eggStoneSVG(t, x, y, cur, egg, sc) {
+    const r = 13 * layout.u * (sc || 1), ring = cur ? `<circle r="${r + 4.5}" fill="none" stroke="#f5df92" stroke-width="3" stroke-dasharray="5 3.5" class="ring"/>` : '';
+    const shadow = `<ellipse cx="2" cy="${r * .85}" rx="${r}" ry="${r * .38}" fill="#0a1f14" opacity=".45"/>`;
+    const glow = egg === 'octo' ? `<circle r="${r * 1.02}" fill="#d9c2ff" stroke="#8c6bd0" stroke-width="2.4" opacity=".92"/>` : '';
+    const face = egg === 'crab' ? '\u{1F980}' : '\u{1F419}';
+    const badge = `<g transform="translate(${r * .78} ${r * .78})"><circle r="${r * .5}" fill="${COLORS[t]}" stroke="#14271d" stroke-width="1.8"/><text y="${r * .2}" text-anchor="middle" font-size="${r * .6}" fill="${TEXTC[t]}">${t + 1}</text></g>`;
+    return `<g class="stone egg-${egg}" data-team="${t}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${shadow}${ring}${glow}<text class="emoji" y="${r * .62}" text-anchor="middle" font-size="${r * (egg === 'crab' ? 2.1 : 1.75)}">${face}</text>${badge}<title>${esc(S.teams[t])}: ${posArrLabel(t)}</title></g>`;
+  }
+  function stoneSVG(t, x, y, cur, sc) {
+    const egg = eggOf(S.teams[t]); if (egg) return eggStoneSVG(t, x, y, cur, egg, sc);
+    const r = 13 * layout.u * (sc || 1);
     return `<g class="stone" data-team="${t}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="2" cy="${r * .8}" rx="${r}" ry="${r * .38}" fill="#0a1f14" opacity=".45"/>${cur ? `<circle r="${r + 4.5}" fill="none" stroke="#f5df92" stroke-width="3" stroke-dasharray="5 3.5" class="ring"/>` : ''}<circle r="${r}" fill="${COLORS[t]}" stroke="#14271d" stroke-width="2.6"/><ellipse cx="${-r * .3}" cy="${-r * .38}" rx="${r * .42}" ry="${r * .24}" fill="#fff" opacity=".45"/><text y="${r * .38}" text-anchor="middle" font-size="${r * 1.1}" fill="${TEXTC[t]}">${t + 1}</text><title>${esc(S.teams[t])}: ${posArrLabel(t)}</title></g>`;
   }
   const posArrLabel = t => (S.pos[t] + 1) + '. mező';
@@ -373,8 +392,8 @@
     const layer = $('board').querySelector('#stones'); if (!layer || !layout) return;
     posArr = posArr || S.pos; const anim = animTeam !== undefined && animTeam >= 0;
     let h = '', ring = '';
-    if (!anim && S.phase === 'play') { const s = layout.spots[posArr[S.turn]], u = layout.u; ring = `<ellipse cx="${s.x}" cy="${s.y}" rx="${42 * u}" ry="${37 * u}" fill="none" stroke="#f5df92" stroke-width="4" class="ring"/>`; }
-    S.teams.forEach((_, t) => { const p = slotOf(t, posArr); h += stoneSVG(t, p.x, p.y, !anim && S.phase === 'play' && t === S.turn); });
+    if (!anim && S.phase === 'play') { const s = layout.spots[posArr[S.turn]], u = layout.u; ring = `<ellipse cx="${s.x}" cy="${s.y}" rx="${49 * u * tileK(posArr[S.turn], layout.steps)}" ry="${42 * u * tileK(posArr[S.turn], layout.steps)}" fill="none" stroke="#f5df92" stroke-width="4" class="ring"/>`; }
+    S.teams.forEach((_, t) => { const p = slotOf(t, posArr); h += stoneSVG(t, p.x, p.y, !anim && S.phase === 'play' && t === S.turn, p.sc); });
     layer.innerHTML = ring + h;
   }
   const stoneEl = t => $('board').querySelector(`#stones [data-team="${t}"]`);

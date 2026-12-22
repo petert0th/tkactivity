@@ -72,6 +72,9 @@ code{background:#0003;padding:1px 6px;border-radius:6px}
 .tnum{font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900;fill:#203426;paint-order:stroke;stroke:#f7efd2;stroke-width:3.4px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
 .tlabel{font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900;fill:#fff3c9;paint-order:stroke;stroke:#14271d;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
 .stone text{font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900;pointer-events:none}
+.stone text.emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400}
+/* easter egg: nudge the octopus emoji toward lilac (where CSS filters on SVG text are unsupported it just stays natural-coloured on its lilac disc) */
+.egg-octo text.emoji{filter:hue-rotate(-75deg) saturate(.85) brightness(1.12)}
 .ring{filter:drop-shadow(0 0 6px #f4d98c)}
 .boardlegend{margin:10px 4px 0;font-size:.84rem;opacity:.9;line-height:1.4}
 
