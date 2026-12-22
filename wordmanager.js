@@ -1,4 +1,4 @@
-/* Szógyár: szólista-kezelő oldal. Ugyanazt a WordStore-t (és localStorage kulcsot) használja, mint a játék. */
+/* Szógyár (word panel): word-list manager. Uses the same WordStore (and localStorage key) as the game. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -14,7 +14,7 @@
 
   const rowHTML = (ti, i, w) => `<div class="wordrow" data-ti="${ti}" data-i="${i}"><input value="${esc(w)}" data-orig="${esc(w)}" aria-label="Szó ${i + 1}"><button class="blue" data-save disabled title="Mentés" aria-label="Mentés">💾</button><button class="pink" data-del title="Törlés" aria-label="Törlés">🗑️</button></div>`;
 
-  /* alapból csak olvasható: véletlen módosítás ellen. A módosítások amúgy is csak a saját böngészőben maradnak (a repó words.json-ját nem érintik). */
+  /* Read-only by default, to prevent accidental edits. Edits only ever stay in the local browser (they never touch the repo's words.json). */
   function applyLock() {
     $('wordsPanel').classList.toggle('ro', !unlocked);
     $('wordRows').querySelectorAll('.wordrow input').forEach(i => { i.readOnly = !unlocked; });
@@ -78,7 +78,7 @@
     const row = rows.lastElementChild; row.classList.add('flash'); row.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
-  /* szerkesztés / törlés / mentés (eseménydelegálás) */
+  /* edit / delete / save (event delegation) */
   $('wordRows').addEventListener('input', e => { const row = e.target.closest('.wordrow'); if (!row) return; const input = row.querySelector('input'), d = input.value.trim() !== input.dataset.orig; row.classList.toggle('dirty', d); row.querySelector('[data-save]').disabled = !d; });
   $('wordRows').addEventListener('click', e => { const row = e.target.closest('.wordrow'); if (!row) return; if (e.target.closest('[data-save]')) saveRow(row); else if (e.target.closest('[data-del]')) deleteRow(row); });
   $('wordRows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.wordrow input')) saveRow(e.target.closest('.wordrow')); });
@@ -100,7 +100,7 @@
     e.target.value = '';
   };
 
-  /* közös words.json */
+  /* shared words.json */
   $('loadSharedWords').onclick = async () => {
     if (!unlocked) return;
     let data; try { data = await store.fetchShared(); } catch (e) { $('sharedStatus').textContent = 'A közös words.json most nem érhető el (' + e.message + '). A helyi szólistád ettől még megmarad.'; return; }
@@ -115,7 +115,7 @@
     const n = store.merge(data); renderAll(); $('sharedStatus').textContent = n ? '➕ ' + n + ' új szó került a listádba ' + from + '. A saját szavaid érintetlenek.' : 'Nincs új szó: ' + from + ' minden szó már megvan nálad.';
   };
 
-  /* mentetlen szerkesztés védelme navigációkor (egy kérdés: vagy a saját, vagy a böngészős) */
+  /* protect unsaved edits on navigation (a single prompt: either ours or the browser's) */
   document.querySelectorAll('.topnav a').forEach(a => a.addEventListener('click', e => {
     if (hasDirty() && !window.confirm('Mentetlen szómódosításaid vannak. Eldobod őket?')) { e.preventDefault(); return; }
     leaving = true;

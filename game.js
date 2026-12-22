@@ -1,6 +1,6 @@
-/* rákrák pleplep!!! játéklogika. Egyetlen játékmód: erdei ösvény + dobás + léptetés.
-   A teljes játékállapot (S) egy objektum, minden változás után localStorage-ba kerül,
-   így a Szógyárból visszatérve / újratöltés után is ugyanott folytatódik (és nem lehet újradobni). */
+/* rákrák pleplep!!! game logic. One game mode: forest trail + dice + stepping.
+   The whole game state (S) is one object, saved to localStorage after every change,
+   so a reload (or opening the word panel) resumes exactly where it was, and the die cannot be re-rolled. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -11,7 +11,7 @@
   const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = window.WordStore, TYPES = store.types;
 
-  /* ---------- állapot ---------- */
+  /* ---------- state ---------- */
   const fresh = () => ({ phase: 'setup', teams: [], duration: 60, steps: 40, duel: false, fin: [null, null], decider: false, pos: [], turn: 0, round: 1, roll: null, current: null, shown: false, seen: false, used: {}, remaining: 60, winner: null, msg: '' });
 
   function sanitize(r) {
@@ -41,30 +41,30 @@
     return d;
   }
   function load() { try { return sanitize(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return fresh(); } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* privát mód: a játék memóriában megy tovább */ } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: the game carries on in memory */ } }
 
   let S = load(), tick = null, busy = false, rolling = false, choosing = false, animToken = 0, layout = null;
 
-  /* ---------- játékszabályok ---------- */
+  /* ---------- game rules ---------- */
   function pickWord() {
     const pool = store.pool, ok = TYPES.filter(t => pool[t] && pool[t].length);
     if (!ok.length) return { type: TYPES[0], word: 'Üres szólista!' };
     const type = ok[Math.floor(Math.random() * ok.length)], used = S.used[type] || (S.used[type] = []);
     let left = pool[type].filter(w => !used.includes(w));
-    if (!left.length) { used.length = 0; left = pool[type]; }   // a kategória kifogyott: újraindul
-    const word = left[Math.floor(Math.random() * left.length)]; used.push(word);   // egy szó egy játékban csak egyszer
+    if (!left.length) { used.length = 0; left = pool[type]; }   // category exhausted: start over
+    const word = left[Math.floor(Math.random() * left.length)]; used.push(word);   // a word is drawn only once per category per game
     return { type, word };
   }
-  /* Új kör = a következő csapat. Itt, és csak itt (meg új játék esetén) szabadul fel a kocka. */
+  /* New turn = next team. This is the only place (besides starting a new game) where the die is released. */
   function advance() {
     S.turn = (S.turn + 1) % S.teams.length; S.round++; S.shown = false; S.seen = false; S.remaining = S.duration;
-    if (S.duel && S.turn !== 0) S.current = pickWord();          // párbaj: a körön belül a dobás közös, a szó új
+    if (S.duel && S.turn !== 0) S.current = pickWord();          // duel: the roll is shared within a round, the word is new
     else { S.roll = null; S.current = null; }
   }
   function resetRun() { S.pos = S.teams.map(() => 0); S.turn = 0; S.round = 1; S.roll = null; S.current = null; S.shown = false; S.seen = false; S.used = {}; S.winner = null; S.remaining = S.duration; S.msg = ''; S.fin = [null, null]; S.decider = false; }
 
   function rollDice() {
-    if (busy || rolling || S.phase !== 'play' || S.roll !== null) return;   // körönként egyszer; a zárolás szinkron, dupla kattintás nem jut át
+    if (busy || rolling || S.phase !== 'play' || S.roll !== null) return;   // once per round; the lock is synchronous, so a double click cannot get through
     S.roll = 1 + Math.floor(Math.random() * 6);
     S.current = pickWord(); S.shown = false; S.seen = false; S.remaining = S.duration; S.msg = '';
     save();
@@ -72,7 +72,7 @@
     if (reduce) { if (window.SFX) SFX.roll(450); renderTurn(); return; }
     rolling = true; renderTurn(); if (window.SFX) SFX.roll(1300); tumble(S.roll, () => { rolling = false; renderTurn(); });
   }
-  /* Párbaj: a kör végén (a második játékos után) dől el, ki nyert. Az első játékos célba érése nem vet véget a játéknak. */
+  /* Duel: the winner is decided at the end of the round (after the second player). The first player reaching the finish does not end the game. */
   function duelEnd(t, msg) {
     const [a, b] = S.fin;
     if (t === 0) {
@@ -80,7 +80,7 @@
       return;
     }
     if (a === null && b === null) { advance(); S.msg = msg; return; }
-    if (a !== null && b !== null && a === b) {                  // holtverseny: döntő kör, a kövek a célban maradnak
+    if (a !== null && b !== null && a === b) {                  // tie: decider round, both stones stay on the finish
       S.fin = [null, null]; S.decider = true; S.pos = S.teams.map(() => S.steps - 1); advance();
       S.msg = '⚖️ Holtverseny! Döntő kör: az nyer, aki megoldja, miközben a másik nem.'; return;
     }
@@ -88,7 +88,7 @@
     S.phase = 'over'; S.winner = w;
     S.msg = '🏆 ' + S.teams[w] + ' nyert!' + (both ? ' Mindketten beértek, de neki több ideje maradt.' : '');
   }
-  /* 3+ csapatnál (nem párbaj) a siker után megkérdezzük, melyik csapat találta ki. */
+  /* With 3+ teams (not duel), after a success we ask which team guessed the word. */
   function success() {
     if (busy || S.phase !== 'play' || !S.seen) return;
     if (S.teams.length >= 3 && !S.duel) { stopTimer(); choosing = true; renderTurn(); return; }
@@ -99,8 +99,8 @@
     choosing = false; stopTimer();
     const t = S.turn, from = S.pos[t], to = Math.min(S.steps - 1, from + S.roll), before = S.pos.slice();
     const gt = g !== null && g !== t && g >= 0 && g < S.teams.length ? g : null, gfrom = gt === null ? 0 : S.pos[gt], gto = gt === null ? 0 : Math.min(S.steps - 1, gfrom + Math.ceil(S.roll / 2));
-    S.pos[t] = to;                                                // a valódi pozíció itt változik, a kő ebből rajzolódik
-    if (gt !== null) S.pos[gt] = gto;                             // a kitaláló csapat a dobás felét lépi, felfelé kerekítve
+    S.pos[t] = to;                                                // the real position changes here; the stone is drawn from it
+    if (gt !== null) S.pos[gt] = gto;                             // the guessing team moves half the roll, rounded up
     const w = S.teams[t], n = to - from, extra = gt === null ? '.' : ', ' + S.teams[gt] + ' pedig ' + (gto - gfrom) + ' mezőt, mert ő találta ki.';
     if (S.duel) { if (to === S.steps - 1) S.fin[t] = S.duration ? S.remaining : 0; duelEnd(t, '🏆 ' + w + (n ? ' ' + n + ' mezőt lépett előre.' : ' megoldotta.')); }
     else if (to === S.steps - 1) { S.phase = 'over'; S.winner = t; S.msg = '🏆 ' + w + ' nyert! Gratulálunk a kérdéses méltósághoz.'; }
@@ -122,7 +122,7 @@
     resetRun(); S.phase = 'play'; save(); renderAll();
   }
   function startNewGame() {
-    if (S.phase === 'setup') {                                   // kezdőképernyőn a logó mindent töröl: csapatok, beállítások
+    if (S.phase === 'setup') {                                   // on the setup screen the logo clears everything: teams, settings
       const dirty = S.teams.length || $('teamName').value || $('duration').value !== '60' || $('length').value !== '40' || $('duel').checked;
       if (!dirty) return;
       if (!window.confirm('Biztosan törlöd a csapatokat és a beállításokat?')) return;
@@ -148,7 +148,7 @@
     $('teamName').value = ''; save(); renderSetup();
   }
 
-  /* ---------- időzítő ---------- */
+  /* ---------- timer ---------- */
   const PIPS = [0, [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
   const fmt = () => S.duration ? String(Math.floor(S.remaining / 60)).padStart(2, '0') + ':' + String(S.remaining % 60).padStart(2, '0') : '∞';
   function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
@@ -164,16 +164,16 @@
     renderTurn();
   }
 
-  /* ---------- felület ---------- */
+  /* ---------- UI ---------- */
   function renderSetup() {
     $('teamList').innerHTML = S.teams.map((t, i) => `<div class="team"><span class="dot" style="--c:${COLORS[i]}"></span>${esc(t)}<button class="pink" data-del="${i}" title="Csapat törlése" aria-label="${esc(t)} törlése">✕</button></div>`).join('');
     $('duration').value = S.duration; $('length').value = S.steps;
     $('duelRow').classList.toggle('hidden', S.teams.length !== 2); $('duel').checked = S.duel && S.teams.length === 2;
   }
-  /* Sorrendben táruljon fel: dobás → felfedés → időzítő + "Kitaláltuk". Ami még nem elérhető, el van rejtve. Körönként újraindul. */
-  /* 3D kocka: 6 lap, a dobott lap forgatódik felülre; a nézet felülről döntött */
+  /* Controls unfold in order: roll → reveal → timer + "Kitaláltuk". Whatever is not available yet is hidden. Restarts every turn. */
+  /* 3D die: 6 faces; the rolled face is rotated to the top, viewed from above at an angle */
   const TILT = 'rotateX(-55deg)';
-  const TOPROT = { 1: [0, 0], 2: [90, 0], 5: [-90, 0], 3: [0, -90], 4: [0, 90], 6: [180, 0] };   // [rotateX, rotateZ], hogy az adott lap kerüljön felülre
+  const TOPROT = { 1: [0, 0], 2: [90, 0], 5: [-90, 0], 3: [0, -90], 4: [0, 90], 6: [180, 0] };   // [rotateX, rotateZ] that bring the given face to the top
   const dieT = (n, sy = 0, sx = 0) => { const r = TOPROT[n]; return `${TILT} rotateY(${sy}deg) rotateX(${sx}deg) rotateX(${r[0]}deg) rotateZ(${r[1]}deg)`; };
   function faceHTML(n, q) { return `<div class="face f${n}${q ? ' q' : ''}">` + (q ? '?' : Array.from({ length: 9 }, (_, i) => `<i${PIPS[n].includes(i) ? ' class="on"' : ''}></i>`).join('')) + '</div>'; }
   let dieShown;
@@ -183,8 +183,8 @@
     cube.innerHTML = [1, 2, 3, 4, 5, 6].map(k => faceHTML(k, n === null && k === 1)).join('');
     cube.style.transform = dieT(n === null ? 1 : n);
   }
-  /* A pörgés requestAnimationFrame-mel megy, kockánként beállított inline transformmal (nem Web Animations API-val),
-     mert az iOS Safari a 3D transformok animálásánál ezt megbízhatóbban kezeli. */
+  /* The tumble runs on requestAnimationFrame with an inline transform set every frame (not the Web Animations API),
+     because iOS Safari handles that more reliably for 3D transforms. */
   let dieRaf = 0;
   function stopDieAnim() { if (dieRaf) cancelAnimationFrame(dieRaf); dieRaf = 0; $('die').style.transform = ''; }
   function tumble(n, done) {
@@ -205,7 +205,7 @@
       if (t < 1) dieRaf = requestAnimationFrame(frame); else end();
     };
     dieRaf = requestAnimationFrame(frame);
-    setTimeout(end, T + 400);                                   // ha a lap háttérben van és a rAF áll, akkor is lefusson a lezárás
+    setTimeout(end, T + 400);                                   // if the tab is in the background and rAF is paused, the finish still runs
   }
   function renderTurn() {
     const over = S.phase === 'over', has = S.roll !== null, seen = has && S.seen && !over, t = over ? S.winner : S.turn, hide = (id, on) => $(id).classList.toggle('hidden', on);
@@ -229,11 +229,11 @@
   function show() { $('setup').classList.toggle('hidden', S.phase !== 'setup'); $('play').classList.toggle('hidden', S.phase === 'setup'); }
   function renderAll() { renderSetup(); show(); if (S.phase !== 'setup') { renderTurn(); renderBoard(); } }
 
-  /* ---------- tábla: elrendezés ---------- */
+  /* ---------- board: layout ---------- */
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const colsFor = () => Math.min($('board').clientWidth || innerWidth, innerWidth) < 560 ? 5 : 8;
 
-  /* A mezők sorszám szerint állnak az ösvényen (kígyózva): spots[i] = az i. mező közepe. A kő pozíciója mindig S.pos[csapat] indexből → spots[...] koordináta. */
+  /* Tiles sit on the trail in order (snaking): spots[i] = centre of tile i. A stone's position is always S.pos[team] → spots[...] coordinates. */
   function makeLayout(steps, cols) {
     const narrow = cols <= 5, u = narrow ? 1.2 : 1, gap = narrow ? 110 : 96, padX = narrow ? 86 : 90, rowH = 175, top = 100;
     const rows = Math.ceil(steps / cols), W = padX * 2 + gap * (cols - 1), H = top * 2 + rowH * (rows - 1) + 30;
@@ -260,7 +260,7 @@
     return L;
   }
 
-  /* ---------- tábla: erdei díszlet (deterministikus, az ösvény körül) ---------- */
+  /* ---------- board: forest scenery (deterministic, placed around the trail) ---------- */
   const KINDS = [
     { id: 'm-red', r: 22, cy: 20, w: 5, s: [.9, 1.25] }, { id: 'm-org', r: 16, cy: 14, w: 4, s: [.9, 1.3] }, { id: 'm-pale', r: 15, cy: 20, w: 3, s: [.9, 1.3] },
     { id: 'm-clu', r: 38, cy: 20, w: 3, s: [.9, 1.2] }, { id: 'm-red', r: 22, cy: 20, w: 1.4, s: [2.1, 2.8] },
@@ -280,7 +280,7 @@
       items.push({ k, x, y, s, rr, cx, cy, col: k.col ? k.col[Math.floor(rand() * k.col.length)] : null, rot: k.rot ? Math.floor(rand() * 360) : 0 }); return true;
     };
     const pickKind = () => { let v = rand() * TOTALW; for (const k of KINDS) { v -= k.w; if (v <= 0) return k; } return KINDS[0]; };
-    // talajfoltok (lapos, az ösvény alatt is lehetnek) és tisztások
+    // ground patches (flat, may lie under the trail) and glades
     let ground = '';
     const gp = ['#2f5d3a', '#3b6f43', '#4a8350', '#25492f', '#5b8b4a', '#6a8a45', '#4b3a26'];
     for (let n = 0, N = Math.round(W * H / 9000); n < N; n++) { const gx = (rand() * W).toFixed(0), gy = (rand() * H).toFixed(0); ground += `<ellipse cx="${gx}" cy="${gy}" rx="${(30 + rand() * 80).toFixed(0)}" ry="${(18 + rand() * 40).toFixed(0)}" fill="${gp[Math.floor(rand() * gp.length)]}" opacity="${(.25 + rand() * .3).toFixed(2)}" transform="rotate(${(rand() * 180).toFixed(0)} ${gx} ${gy})"/>`; }
@@ -290,12 +290,12 @@
       const cx = W * (.3 + rand() * .4), cy = 100 + (r + .5) * 175 + (r % 2 ? 0 : 10);
       clears.push({ x: cx, y: cy }); ground += `<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(W * .2).toFixed(0)}" ry="46" fill="url(#clearing)"/>`;
     }
-    // széli lombkorona keret
+    // canopy frame along the edges
     let back = '';
     const can = (x, y) => back += `<use href="#canopy" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(1 + rand() * .55).toFixed(2)})"/>`;
     for (let x = -10; x < W + 50; x += 70 + rand() * 40) { can(x, -32 + rand() * 18); can(x + 30, H + 8 - rand() * 18); }
     for (let y = 40; y < H; y += 85 + rand() * 30) { can(-34 + rand() * 12, y); can(W + 34 - rand() * 12, y); }
-    // díszlet: tisztások virágai, majd általános sűrű erdő
+    // scenery: glade flowers, then the general dense forest
     const flw = KINDS.find(k => k.id === 'flw'), stn = KINDS.find(k => k.id === 'stone'), clu = KINDS.find(k => k.id === 'm-clu');
     for (const c of clears) { for (let n = 0; n < 14; n++) place(flw, c.x + (rand() - .5) * W * .36, c.y + (rand() - .4) * 80); for (let n = 0; n < 3; n++) place(stn, c.x + (rand() - .5) * W * .3, c.y + (rand() - .3) * 70); place(clu, c.x + (rand() - .5) * W * .2, c.y + 30); }
     for (let n = 0, N = Math.round(W * H / 40), cap = Math.round(W * H / 4200); n < N && items.length < cap; n++) place(pickKind(), rand() * W, rand() * H);
@@ -331,7 +331,7 @@
 <g id="flw"><path d="M0 0 C1 -6 -1 -10 0 -14" stroke="#3f7f47" stroke-width="2" fill="none"/><g transform="translate(0 -16)"><circle cx="0" cy="-4.6" r="3.4"/><circle cx="4.4" cy="-1.4" r="3.4"/><circle cx="2.7" cy="3.7" r="3.4"/><circle cx="-2.7" cy="3.7" r="3.4"/><circle cx="-4.4" cy="-1.4" r="3.4"/><circle r="2.4" fill="#e0a227"/></g></g>
 <g id="canopy"><circle cx="0" cy="0" r="46" fill="#1b4029"/><circle cx="-38" cy="14" r="34" fill="#1f4a2e"/><circle cx="40" cy="12" r="36" fill="#1d452c"/><circle cx="-8" cy="-14" r="30" fill="#2a5e38"/><circle cx="24" cy="-18" r="20" fill="#34733f"/><circle cx="-26" cy="-8" r="16" fill="#3e8247"/><circle cx="8" cy="-28" r="9" fill="#5d9d58"/></g>`;
 
-  /* ---------- tábla: rajzolás ---------- */
+  /* ---------- board: drawing ---------- */
   function slotOffset(idx, k, u) {
     if (k <= 4) { const sp = (k <= 3 ? 25 : 20) * u; return { x: (idx - (k - 1) / 2) * sp, y: 12 * u }; }
     const n0 = Math.ceil(k / 2), row = idx < n0 ? 0 : 1, cnt = row ? k - n0 : n0, i = row ? idx - n0 : idx;
@@ -368,7 +368,7 @@
     return `<g class="stone" data-team="${t}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="2" cy="${r * .8}" rx="${r}" ry="${r * .38}" fill="#0a1f14" opacity=".45"/>${cur ? `<circle r="${r + 4.5}" fill="none" stroke="#f5df92" stroke-width="3" stroke-dasharray="5 3.5" class="ring"/>` : ''}<circle r="${r}" fill="${COLORS[t]}" stroke="#14271d" stroke-width="2.6"/><ellipse cx="${-r * .3}" cy="${-r * .38}" rx="${r * .42}" ry="${r * .24}" fill="#fff" opacity=".45"/><text y="${r * .38}" text-anchor="middle" font-size="${r * 1.1}" fill="${TEXTC[t]}">${t + 1}</text><title>${esc(S.teams[t])}: ${posArrLabel(t)}</title></g>`;
   }
   const posArrLabel = t => (S.pos[t] + 1) + '. mező';
-  /* A kövek mindig a megadott pozíciótömbből (alapból S.pos) rajzolódnak, egyetlen igazságforrásból. */
+  /* Stones are always drawn from the given position array (S.pos by default): a single source of truth. */
   function renderStones(posArr, animTeam) {
     const layer = $('board').querySelector('#stones'); if (!layer || !layout) return;
     posArr = posArr || S.pos; const anim = animTeam !== undefined && animTeam >= 0;
@@ -379,7 +379,7 @@
   }
   const stoneEl = t => $('board').querySelector(`#stones [data-team="${t}"]`);
 
-  /* Léptetés animációval: a logikai pozíció már átíródott (S.pos), az animáció csak megjelenítés; a végén mindig az állapotból újrarajzolunk. */
+  /* Stepping with animation: the logical position is already written (S.pos); the animation is cosmetic, and we always redraw from state at the end. */
   function moveStone(t, before, from, to, then) {
     busy = true; const token = ++animToken; renderTurn();
     const finish = () => { if (token !== animToken) return; busy = false; if (then) { then(); return; } renderTurn(); renderStones(); };
@@ -404,7 +404,7 @@
     requestAnimationFrame(frame); setTimeout(end, total + 500);
   }
 
-  /* ---------- események ---------- */
+  /* ---------- events ---------- */
   $('addTeam').onclick = addTeam;
   $('teamName').onkeydown = e => { if (e.key === 'Enter') addTeam(); };
   $('teamList').onclick = e => { const b = e.target.closest('[data-del]'); if (b) deleteTeam(+b.dataset.del); };
@@ -419,10 +419,10 @@
   $('guessCancel').onclick = () => { choosing = false; renderTurn(); };
   $('pass').onclick = pass;
   $('newGame').onclick = startNewGame;
-  window.addEventListener('pagehide', stopTimer);   // minden változás már mentve van; itt nem írunk felül semmit
+  window.addEventListener('pagehide', stopTimer);   // every change is already saved; nothing is overwritten here
   if (window.ResizeObserver) new ResizeObserver(() => { if (S.phase !== 'setup' && layout && colsFor() !== layout.cols) renderBoard(); }).observe($('board'));
   else window.addEventListener('resize', () => { if (S.phase !== 'setup' && layout && colsFor() !== layout.cols) renderBoard(); });
 
   renderAll();
-  store.init();   // friss böngészőben a közös words.json-t használja (mentés nélkül); a játék a húzás pillanatában olvassa a szólistát
+  store.init();   // in a fresh browser it uses the shared words.json (without saving); the game reads the word list at draw time
 })();

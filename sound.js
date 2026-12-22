@@ -1,11 +1,11 @@
-/* Hangok: minden hang a böngészőben, Web Audio API-val szintetizálódik. Nincs hangfájl, nincs letöltés, nincs jogdíj.
-   Az iOS/Safari csak felhasználói érintés után enged hangot, ezért az első kattintás/érintés "oldja fel". */
+/* Sounds: every sound is synthesised in the browser with the Web Audio API. No audio files, no downloads, no licensing.
+   iOS/Safari only allows audio after a user gesture, so the first click/touch "unlocks" it. */
 (function () {
   'use strict';
   const KEY = 'rakrak_muted';
   let ctx = null, master = null, noiseBuf = null, muted = false, ambTimer = 0, windStarted = false;
   const stats = { sounds: 0 };
-  try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* tároló nélkül is megy */ }
+  try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* works without storage too */ }
 
   const AC = window.AudioContext || window.webkitAudioContext;
   function ensure() {
@@ -22,7 +22,7 @@
   const live = () => ensure() && !muted && ctx.state !== 'closed';
   const rnd = (a, b) => a + Math.random() * (b - a);
 
-  /* építőelemek */
+  /* building blocks */
   function noise(t, dur, type, freq, q, peak, attack) {
     const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 1;
@@ -38,14 +38,14 @@
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); stats.sounds++;
   }
 
-  /* halk, tompa gombkattintás */
+  /* soft, muffled button click */
   function click() {
     if (!live()) return; const t = ctx.currentTime;
     noise(t, 0.045, 'lowpass', 900, 0.7, 0.16, 0.002);
     tone(t, 0.06, 150, 95, 0.12, 'sine', 0.002);
   }
 
-  /* kockadobás: sűrű koppanások, amik lassulva ritkulnak, a végén egy tompa puffanás */
+  /* dice roll: dense clacks that thin out as it slows down, ending in a dull thud */
   function roll(dur) {
     if (!live()) return; dur = (dur || 1300) / 1000; const t0 = ctx.currentTime + 0.02, N = 15;
     for (let k = 0; k < N; k++) {
@@ -57,21 +57,30 @@
     tone(t0 + dur * 0.93, 0.14, 110, 70, 0.16, 'sine', 0.003);
   }
 
-  /* "boink": egy-egy hang egy lépésnél, pentaton emelkedéssel */
+  /* "boink": one note per step, rising along a pentatonic scale */
   const SCALE = [0, 2, 4, 7, 9];
   function boink(k) {
-    if (!live()) return; k = k | 0; const t = ctx.currentTime, semi = SCALE[k % 5] + 12 * Math.floor(k / 5 % 2), f = 330 * Math.pow(2, semi / 12);
+    if (!live()) return; k = k | 0; const t = ctx.currentTime, semi = SCALE[k % 5] + 12 * Math.floor(k / 5 % 2), f = 262 * Math.pow(2, semi / 12);
     tone(t, 0.22, f * 1.7, f, 0.17, 'sine', 0.004);
     tone(t, 0.12, f * 2.01 * 1.5, f * 2.01, 0.04, 'triangle', 0.004);
   }
 
-  /* halk csipogás, amikor lejár az idő (3 rövid) */
+  /* time is up: a low, buzzy G (G3 + G4) in four sharp pulses, loud enough to cut through */
   function alarm() {
     if (!live()) return; const t = ctx.currentTime;
-    for (let i = 0; i < 3; i++) tone(t + i * 0.2, 0.13, 880, 880, 0.09, 'sine', 0.012);
+    for (let i = 0; i < 4; i++) {
+      const s = t + i * 0.2, f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800; f.Q.value = 1.2;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.17, s + 0.008);
+      g.gain.setValueAtTime(0.17, s + 0.11); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.15);
+      f.connect(g); g.connect(master);
+      [['sawtooth', 196], ['square', 392]].forEach(([type, hz], k) => {
+        const o = ctx.createOscillator(); o.type = type; o.frequency.value = hz;
+        const og = ctx.createGain(); og.gain.value = k ? 0.35 : 1; o.connect(og); og.connect(f); o.start(s); o.stop(s + 0.18); stats.sounds++;
+      });
+    }
   }
 
-  /* erdei háttér: nagyon halk szél + véletlenszerű madárdal, susogás, bagoly, tücsök */
+  /* forest background: very quiet wind plus random bird song, rustling, owl, cricket */
   function startWind() {
     if (windStarted || !ctx) return; windStarted = true;
     const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
@@ -96,9 +105,9 @@
   }
   function startAmbience() { if (!ensure()) return; startWind(); nextAmbient(); }
 
-  /* némítás */
+  /* mute */
   function setMuted(m) {
-    muted = !!m; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) { /* nem baj */ }
+    muted = !!m; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) { /* not a problem */ }
     if (ctx && master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.03);
     if (muted) clearTimeout(ambTimer); else if (ctx) nextAmbient();
     paint();
@@ -109,17 +118,17 @@
     b.title = muted ? 'Hang bekapcsolása' : 'Hang elnémítása'; b.setAttribute('aria-label', b.title);
   }
 
-  /* az első érintés feloldja a hangot (iOS), onnantól megy a háttér */
+  /* the first touch unlocks audio (iOS); the ambience starts from then on */
   let unlocked = false;
   function unlock() {
     if (unlocked) return; if (!ensure()) { unlocked = true; return; }
-    try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) { /* nem baj */ }
+    try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) { /* not a problem */ }
     unlocked = true; startAmbience();
   }
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (!muted) ctx.resume().catch(() => {}); });
 
-  /* kattintás-hang minden aktív gombra (a némítógombra is, ha bekapcsol) */
+  /* click sound for every enabled button (the mute button too, when turning sound on) */
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (!b || b.disabled) return;

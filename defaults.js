@@ -1,4 +1,4 @@
-// Generált fájl: a words.json másolata. Ne szerkeszd kézzel, futtasd: python3 tools/sync-defaults.py
+// Generated file: a copy of words.json. Do not edit by hand; run: python3 tools/sync-defaults.py
 window.DEFAULT_WORDS = {
   "🎨 Rajzolás": [
     "napraforgó",

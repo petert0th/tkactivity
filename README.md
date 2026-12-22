@@ -1,89 +1,89 @@
 # rákrák pleplep!!! 🌲
 
-Felnőtt emberek. Gyerekes feladatok. Kérdéses méltóság.
+A static party game (plain HTML/CSS/JS) for GitHub Pages or local use: draw it, act it out, describe it or rhyme it, and walk a stone along a forest trail. No build step, no backend, no accounts. **The user interface is in Hungarian; code, comments and docs are in English.**
 
-Statikus (sima HTML/CSS/JS) party játék, GitHub Pages-re és helyi megnyitásra is. Nincs build, nincs backend, nincs fiók.
+## Files
 
-## Fájlok
-
-| Fájl | Mire jó |
+| File | Purpose |
 |---|---|
-| `index.html`, `game.js` | A játék: csapatok, kocka, erdei tábla, feladatok, időzítő |
-| `wordmanager.js` | **Szógyár**: a játékoldal alján lenyitható panel a szólista kezelésére (`index.html#szogyar` közvetlenül kinyitja) |
-| `words.html` | Csak átirányítás az `index.html#szogyar` címre (régi linkek miatt) |
-| `store.js` | Közös szólistatár, a játék és a Szógyár is ezt használja |
-| `style.css` | Közös kinézet |
-| `words.json` | A közös szólista (ezt töltöd fel a repóba) |
-| `defaults.js` | A `words.json` másolata, hogy fájlból megnyitva / offline is legyen szólista (generált) |
+| `index.html`, `game.js` | The game: teams, die, forest board, prompts, timer |
+| `sound.js` | Sound effects and the mute button (all sounds are synthesised, no audio files) |
+| `wordmanager.js` | **Szógyár** ("word factory"): a collapsible panel at the bottom of the page for managing the word list (`index.html#szogyar` opens it directly) |
+| `words.html` | Redirect to `index.html#szogyar` (keeps old links working) |
+| `store.js` | Shared word store used by both the game and the Szógyár |
+| `style.css` | Shared styling |
+| `words.json` | The shared word list (this is the one you upload to the repo) |
+| `defaults.js` | Generated copy of `words.json`, so the game has a word list when opened from a file or offline |
 | `tools/sync-defaults.py` | `words.json` → `defaults.js` |
 
-## GitHub Pages telepítés
+## Deploying to GitHub Pages
 
-1. Töltsd fel a mappa teljes tartalmát a GitHub-repód gyökerébe (a `tools/` mappa elhagyható).
-2. **Settings → Pages**: `main` branch / root mappa.
-3. Nyisd meg a GitHub Pages URL-t.
+1. Upload the folder contents to the root of your GitHub repo (the `tools/` folder can be left out).
+2. **Settings → Pages**: branch `main`, root folder.
+3. Open the GitHub Pages URL.
 
-Helyben is megy: nyisd meg az `index.html`-t (vagy `python3 -m http.server`). Fájlból (`file://`) megnyitva a beépített `defaults.js` szólistát használja.
+It also runs locally: open `index.html` (or use `python3 -m http.server`). Opened from a file (`file://`), it uses the embedded `defaults.js` list.
 
-## Hogyan játsszátok
+Each script and the stylesheet are linked with a `?v=<timestamp>` query string. Bump it on every deploy so browsers do not serve stale cached files.
 
-Egyetlen játékmód van: erdei ösvény.
+## How to play
 
-1. Vegyetek fel legalább 2 csapatot (a ✕ gombbal törölhető), válasszatok köridőt és táblaméretet.
-2. A soron lévő csapat **körönként egyszer** dob, ezután felfedheti a feladatot (rajzolás, mutogatás, körülírás, rímelés). A felület lépésenként tárul: dobás → szó felfedése → időzítő / Kitaláltuk / Passz. Egy szó egy játékban kategóriánként csak egyszer jön elő (két kategóriában ugyanaz a szó előfordulhat). A csapatnevek egyediek.
-3. Siker esetén a csapat kövét a dobás értékével léptetjük előre. Passzra a kő marad, a következő csapat jön.
-4. Aki először eléri a célmezőt, nyer.
+There is one game mode: the forest trail.
 
-A játékállapot (csapatok, kövek helye, aktuális kör, dobás, feladat, hátralévő idő) a böngészőben mentődik, így a Szógyár megnyitása vagy az újratöltés után ugyanott folytatódik, és nem lehet újradobni.
+1. Add at least 2 teams (remove one with the ✕ button), then pick the turn time and the board size.
+2. The team whose turn it is rolls **once per turn**, then may reveal the prompt (draw, act, describe, rhyme). The controls appear step by step: roll → reveal the word → timer / "Kitaláltuk!" (got it) / "Passz!" (pass). Within a game a word is drawn only once per category (the same word may appear in two different categories). Team names are unique.
+3. On success the team's stone moves forward by the die value. On a pass the stone stays and the next team plays.
+4. The first stone to reach the finish tile wins.
 
-## Szólista és megosztás
+The game state (teams, stone positions, current turn, roll, prompt, remaining time) is saved in the browser, so reloading or opening the word panel resumes in place, and the die cannot be re-rolled.
 
-- A Szógyár (lenyitható panel) és a játék **ugyanazt** a listát használja: localStorage kulcs `rakrak_custom_pool`, formátum `{ "kategória": ["szó", ...] }`, azonos a `words.json`-nal és a korábbi exportokkal.
-- Friss böngészőben (nincs még helyi mentés) a repóban lévő `words.json` látszik, de **nem mentődik el** magától: a repó későbbi bővítései így eljutnak ide. Az első szerkesztéssel jön létre a saját helyi lista.
-- A meglévő helyi listát semmi nem írja felül magától. Új alapszavakhoz a Szógyár **„Hiányzó szavak hozzáadása a közös listából”** gombját használd: ez csak pótol, nem töröl semmit.
-- A **„Közös szólista betöltése”** és az **import** felülírja a helyi listát, ezért megerősítést kér.
-- Megerősítést kér még: Új játék, csapat törlése, szó törlése, mentetlen szerkesztés elhagyása.
+## Word list and sharing
 
-A GitHub Pages statikus tárhely, ezért a böngészőből nem lehet közvetlenül visszaírni a repóba. A közösítés menete:
+- The Szógyár and the game use the **same** list: localStorage key `rakrak_custom_pool`, format `{ "category": ["word", ...] }`, identical to `words.json` and to earlier exports.
+- A fresh browser (no local save yet) shows and plays the repo's `words.json`, but does **not** save it automatically, so later additions to the repo reach it. The first edit creates the browser's own local list.
+- Nothing overwrites an existing local list on its own. To pick up new default words, use the Szógyár's "add missing words from the shared list" button: it only adds, never deletes.
+- "Load shared list" and **import** overwrite the local list, so they ask for confirmation.
+- Other confirmations: new game, delete team, delete word, leaving with unsaved edits.
 
-1. Szógyár → **Közös words.json export**.
-2. Cseréld le vele a repóban a `words.json` fájlt.
-3. (Ajánlott) futtasd a `python3 tools/sync-defaults.py` parancsot, és töltsd fel a frissült `defaults.js`-t is.
+GitHub Pages is static hosting, so the browser cannot write back to the repo. To share changes:
 
-Nem kell hozzá Supabase, bejelentkezés, token vagy külön adatbázis.
+1. Szógyár → **export shared words.json**.
+2. Replace `words.json` in the repo with it.
+3. (Recommended) run `python3 tools/sync-defaults.py` and upload the refreshed `defaults.js` too.
 
-## Tudnivalók
+No Supabase, login, token or separate database is needed.
 
-- A játékállapot és a szólista böngészőnként / eszközönként külön mentődik (localStorage). Két eszköz között a `words.json` export a híd.
-- Privát böngészőablakban a mentés nem biztos, hogy megmarad.
-- Mozgáskorlátozás-barát: ha a rendszer „kevesebb mozgást” kér, a kövek animáció nélkül ugranak a helyükre.
+## Notes
 
+- Game state and word list are saved per browser/device (localStorage). Exporting `words.json` is the bridge between devices.
+- Saving may not persist in a private browsing window.
+- Reduced motion: if the system asks for less motion, stones jump into place and the die shows its result without tumbling.
 
-## Felület
+## Interface
 
-- Egyetlen oldal. A fejlécben az **rákrák pleplep!!!** felirat egyben az **Új játék** gomb (megerősítéssel; beállítás közben inaktív).
-- Alul két lenyitható panel: **Mini szabálykönyv** és **Szógyár**.
+- Single page. The title in the header doubles as the **new game** button (with confirmation).
+- Two collapsible panels at the bottom: **rules** and **Szógyár**.
 
-## Párbaj mód (két játékos)
+## Duel mode (two players)
 
-Pontosan két csapatnál a beállításnál bekapcsolható. Egy-egy fős csapatoknál a másik játékos a kitaláló, ezért:
+Available at setup when there are exactly two teams. With one-person teams, the other player is the guesser, so:
 
-- **Közös dobás körönként:** az első játékos dob, a második ugyanazt az értéket kapja (új szóval). A kocka szerencséje így nem dönt.
-- Csak a magyarázó lép, ha a feladat sikerült.
-- **Az utolsó kör mindig lejátszódik:** ha az első beér a célba, a második még egy kört kap.
-- Ha mindketten beérnek, az nyer, akinek több idő maradt. Idő nélkül vagy egyenlő időnél **döntő kör** jön (új szó; az nyer, aki megoldja, miközben a másik nem; ha mindketten vagy egyik sem, újra).
-- Állapot: `duel`, `fin`, `decider` kulcsok a `rakrak_game_state`-ben.
+- **Shared roll per round:** the first player rolls, the second gets the same value (with a new word), so dice luck does not decide the game.
+- Only the explainer moves, when the prompt succeeds.
+- **The last turn is always played:** if the first player reaches the finish, the second still gets a turn.
+- If both reach the finish, the one with more time left wins. Without a timer, or on equal time, a **decider round** follows (new word; whoever solves it while the other does not wins; if both or neither, repeat).
+- State: the `duel`, `fin` and `decider` keys in `rakrak_game_state`.
 
-## Kitaláló csapat (3+ csapat)
+## Guessing team (3+ teams)
 
-Három vagy több csapatnál (párbajon kívül) a „Kitaláltuk!” után megkérdezi a játék, melyik csapat találta ki a szót (a Mégse visszalép). A magyarázó csapat a dobás értékével lép; ha másik csapat találta ki, az a dobás felével, felfelé kerekítve. Ha mindketten célba érnek ugyanabban a körben, a magyarázó csapat nyer. Két csapatnál vagy párbajban nincs kérdés.
+With three or more teams (outside duel mode), after "Kitaláltuk!" the game asks which team guessed the word (Cancel goes back). The explaining team moves the die value; if another team guessed, it moves half the die value, rounded up. If both reach the finish in the same turn, the explaining team wins. With two teams or in duel mode there is no question.
 
-## Logó és Szógyár zár
+## Logo and the word-panel lock
 
-- A cím (logó) mindig az **Új játék** gomb. Játék közben megerősítés után a csapatok megmaradnak, kezdőképernyőn megerősítés után minden törlődik (csapatok, beállítások); a szólistát nem érinti. Üres kezdőképernyőn nem csinál semmit.
-- A **Szógyár alapból csak olvasható**: lehet böngészni, keresni, szűrni, exportálni. Szerkesztéshez a „Szerkesztés feloldása” gomb kell; újratöltéskor újra zárol. Ez baleset elleni védelem.
-- **A GitHubon lévő `words.json`-t a látogatók nem tudják felülírni**: a szerkesztések csak a saját böngészőjük `localStorage`-ában élnek. A közös lista egyetlen módja a változtatásra a repóba pusholt új `words.json`, ehhez a GitHub-jogosultság kell (érdemes a `main` ágat védetté tenni, és csak magadnak adni írási jogot).
+- The title (logo) is always the **new game** button. During a game, after confirmation the teams are kept; on the setup screen, after confirmation everything is cleared (teams, settings); the word list is never touched. With nothing entered it does nothing.
+- The **Szógyár is read-only by default**: browse, search, filter and export are available; editing needs the "unlock editing" button, and it locks again on reload. This is accident protection.
+- **Visitors cannot overwrite the `words.json` on GitHub**: their edits live only in their own browser's `localStorage`. The only way to change the shared list is to push a new `words.json` to the repo, which needs GitHub permissions (consider protecting `main` and giving write access only to yourself).
 
-## Hangok
+## Sounds
 
-`sound.js`: minden hang a böngészőben, Web Audio API-val szintetizálódik (nincs hangfájl, nincs letöltés, nincs jogdíj). Halk, tompa gombkattintás; kockadobás-koppanások; „boink” minden lépésnél (pentaton emelkedéssel); halk csipogás lejáró időnél; nagyon halk erdei háttér (szél, madár, susogás, tücsök, bagoly). Jobb felül **némítógomb**, a választás megmarad (`rakrak_muted`). A hang az első érintés/kattintás után indul (iOS ezt követeli meg), és a lap háttérbe kerülésekor leáll. iPhone-on a néma kapcsoló is elnémítja a weboldal hangjait.
+`sound.js`: every sound is synthesised in the browser with the Web Audio API (no audio files, no downloads, no licensing). A soft muffled button click; dice clacks; a "boink" per step (rising along a pentatonic scale); a low, buzzy G alarm when time runs out; a very quiet forest background (wind, birds, rustling, crickets, an owl). A **mute button** sits at the top right and the choice is remembered (`rakrak_muted`). Audio starts after the first tap/click (iOS requires this) and pauses when the tab goes to the background. On iPhones the silent switch also mutes web page audio.
