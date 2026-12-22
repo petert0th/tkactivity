@@ -30,12 +30,12 @@
     g.gain.exponentialRampToValueAtTime(peak, t + (attack || 0.003)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(master); src.start(t, Math.random()); src.stop(t + dur + 0.05); stats.sounds++;
   }
-  function tone(t, dur, f0, f1, peak, type, attack) {
+  function tone(t, dur, f0, f1, peak, type, attack, out) {
     const o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t);
     if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(dur, 0.12));
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(peak, t + (attack || 0.004)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); stats.sounds++;
+    o.connect(g); g.connect(out || master); o.start(t); o.stop(t + dur + 0.05); stats.sounds++;
   }
 
   /* soft, muffled button click */
@@ -61,21 +61,29 @@
   const SCALE = [0, 2, 4, 7, 9];
   function boink(k) {
     if (!live()) return; k = k | 0; const t = ctx.currentTime, semi = SCALE[k % 5] + 12 * Math.floor(k / 5 % 2), f = 262 * Math.pow(2, semi / 12);
-    tone(t, 0.22, f * 1.7, f, 0.17, 'sine', 0.004);
-    tone(t, 0.12, f * 2.01 * 1.5, f * 2.01, 0.04, 'triangle', 0.004);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.6; lp.connect(master);   // rounds off the top end
+    tone(t, 0.22, f * 1.7, f, 0.12, 'sine', 0.004, lp);
+    tone(t, 0.12, f * 2.01 * 1.5, f * 2.01, 0.03, 'triangle', 0.004, lp);
   }
 
-  /* time is up: a low, buzzy G (G3 + G4) in four sharp pulses, loud enough to cut through */
+  /* time is up: a low, raspy G (G3 saws, slightly detuned, plus G4) hard-clipped into four sharp, loud pulses */
+  let clipCurve = null;
+  function clipper() {
+    if (clipCurve) return clipCurve; const n = 2048, k = 30; clipCurve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; clipCurve[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+    return clipCurve;
+  }
   function alarm() {
     if (!live()) return; const t = ctx.currentTime;
     for (let i = 0; i < 4; i++) {
-      const s = t + i * 0.2, f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800; f.Q.value = 1.2;
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.17, s + 0.008);
-      g.gain.setValueAtTime(0.17, s + 0.11); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.15);
-      f.connect(g); g.connect(master);
-      [['sawtooth', 196], ['square', 392]].forEach(([type, hz], k) => {
+      const s = t + i * 0.2, sh = ctx.createWaveShaper(); sh.curve = clipper(); sh.oversample = '2x';
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3200; f.Q.value = 1.4;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.24, s + 0.006);
+      g.gain.setValueAtTime(0.24, s + 0.115); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.15);
+      sh.connect(f); f.connect(g); g.connect(master);
+      [['sawtooth', 196, 1], ['sawtooth', 198.4, 1], ['square', 392, 0.4]].forEach(([type, hz, amp]) => {
         const o = ctx.createOscillator(); o.type = type; o.frequency.value = hz;
-        const og = ctx.createGain(); og.gain.value = k ? 0.35 : 1; o.connect(og); og.connect(f); o.start(s); o.stop(s + 0.18); stats.sounds++;
+        const og = ctx.createGain(); og.gain.value = amp; o.connect(og); og.connect(sh); o.start(s); o.stop(s + 0.18); stats.sounds++;
       });
     }
   }
